@@ -1,4 +1,5 @@
 #include "Chrono.h"
+#ifdef CHRONO
 
 Chrono* Chrono::s_pInstance = nullptr;
 
@@ -40,3 +41,5 @@ void Chrono::Update()
 	m_DeltaTime = std::chrono::duration<float>(now - m_LastPoint).count();
 	m_LastPoint = now;
 }
+
+#endif

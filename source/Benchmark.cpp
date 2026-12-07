@@ -1,4 +1,5 @@
 #include "Benchmark.h"
+#ifdef BENCHMARK
 
 void Benchmark::start()
 {
@@ -20,3 +21,5 @@ void Benchmark::getDelay()
     std::cout << "  " << ns / 1'000'000.0 << " ms\n";
     std::cout << "  " << ns / 1'000'000'000.0 << " s\n";
 }
+
+#endif
