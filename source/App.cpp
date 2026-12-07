@@ -13,12 +13,12 @@ App::App(std::string windowName, Vector2 windowSize)
     m_pEnemyManager = new EnemyManager();
 
     m_Player.pAsset = new Asset();
-    m_Player.pAsset->m_pShapes.push_back(new Geometry::Rectangle({100, 100}, RED));
-    m_Player.pAsset->m_pShapes.push_back(new Geometry::Circle(25, BLUE));
+    m_Player.pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), Vector2(0, 0), RED));
+    m_Player.pAsset->m_pShapes.push_back(new Geometry::Circle(25, Vector2(0, 50), BLUE));
     ASSET_MANAGER->AddAsset(m_Player.pAsset);
 
     m_Camera.target = { m_Player.position.x + 20.0f, m_Player.position.y + 20.0f };
-    m_Camera.offset = { GetRenderWidth()/2.0f, GetRenderHeight()/2.0f };
+    m_Camera.offset = { GetRenderWidth() / 2.0f, GetRenderHeight() / 2.0f };
     m_Camera.rotation = 0.0f;
     m_Camera.zoom = 1.0f;
 }
