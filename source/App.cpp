@@ -1,6 +1,8 @@
 #include "App.h"
 #ifdef APP
 
+#include <cmath>
+#include "Chrono.h"
 #include "Assets.h"
 #include "Render.h"
 #include "EnemyManager.h"
@@ -13,8 +15,8 @@ App::App(std::string windowName, Vector2 windowSize)
     m_pEnemyManager = new EnemyManager();
 
     m_Player.pAsset = new Asset();
-    m_Player.pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), Vector2(0, 0), RED));
-    m_Player.pAsset->m_pShapes.push_back(new Geometry::Circle(25, Vector2(0, 50), BLUE));
+    m_Player.pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), BLUE, Vector2(0, 0), 0));
+    m_Player.pAsset->m_pShapes.push_back(new Geometry::Circle(25, BLUE, Vector2(0, -50), 0));
     ASSET_MANAGER->AddAsset(m_Player.pAsset);
 
     m_Camera.target = { m_Player.position.x + 20.0f, m_Player.position.y + 20.0f };
@@ -36,6 +38,7 @@ void App::Run()
 
     while(m_IsRunning == true && WindowShouldClose() == false)
     {
+        CHRONO->Update();
         Update();
         
         Draw();
@@ -44,6 +47,10 @@ void App::Run()
 
 void App::Update()
 {
+    HandleInput();
+    m_Camera.target = { m_Player.position.x, m_Player.position.y };
+
+    m_Player.rotation = GetPlayerRotation();
 }
 
 void App::Draw()
@@ -60,16 +67,22 @@ void App::Draw()
 
 void App::HandleInput()
 {
-    if(IsKeyDown(KEY_Z) || IsKeyDown(KEY_UP))
-        m_Player.position.y += 1;
+    if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
+        m_Player.position.y -= m_Player.speed.x * CHRONO->GetDeltaTime();
     if(IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))
-        m_Player.position.y -= 1;
-    if(IsKeyDown(KEY_Q) || IsKeyDown(KEY_LEFT))
-        m_Player.position.x += 1;
+        m_Player.position.y += m_Player.speed.x * CHRONO->GetDeltaTime();
+    if(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
+        m_Player.position.x -= m_Player.speed.y * CHRONO->GetDeltaTime();
     if(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
-        m_Player.position.x -= 1;
+        m_Player.position.x += m_Player.speed.y * CHRONO->GetDeltaTime();
+}
 
-    m_Camera.target = { m_Player.position.x + 20, m_Player.position.y + 20 };
+float App::GetPlayerRotation()
+{
+    Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), m_Camera);
+    Vector2 dir = mouseWorld - m_Player.position;
+
+    return std::atan2f(dir.y, dir.x) * RAD2DEG;
 }
 
 #endif

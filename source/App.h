@@ -15,7 +15,7 @@ private:
     Render* m_pRender = nullptr;
     EnemyManager* m_pEnemyManager;
 
-    Camera2D m_Camera = { 0 };
+    Camera2D m_Camera = {};
     Player m_Player;
 
 public:
@@ -29,6 +29,8 @@ private:
     void Update();
     void Draw();
     void HandleInput();
+
+    float GetPlayerRotation();
 };
 
 #endif

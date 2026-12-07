@@ -13,6 +13,15 @@ EnemyManager::EnemyManager()
     std::fill(m_Status, &m_Status[MAX_ENEMY], ENEMY_STATUS::DEAD);
 
     // TODO: Create Enemies assets
+    Asset* pAssetCAC = new Asset();
+    pAssetCAC->m_pShapes.push_back(new Geometry::Circle(30.f, RED, {0, 0}, 0));
+    pAssetCAC->m_pShapes.push_back(new Geometry::Rectangle({10, 20}, GRAY, {25, 0}, 45));
+    ASSET_MANAGER->AddAsset(pAssetCAC);
+
+    m_Positions[0] = {200, 0};
+    m_pAssets[0] = pAssetCAC;
+    m_Status[0] = ENEMY_STATUS::MOVE;
+    m_Alive++;
 }
 
 EnemyManager::~EnemyManager()

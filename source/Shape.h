@@ -10,13 +10,13 @@ namespace Geometry
     protected:
         Color m_Color;
         Vector2 m_Position;
+        float m_Rotation;
     
     public:
-        Shape(Vector2 position, Color color) : m_Position(position), m_Color(color) { ; }
+        Shape(Color color, Vector2 position, float rotation) : m_Color(color), m_Position(position), m_Rotation(rotation) { ; }
         virtual ~Shape() = default;
 
-        virtual void Draw(Vector2& position) const = 0;
-        virtual void Draw(Vector2& position, float& rotation) const = 0;
+        virtual void Draw() const = 0;
 
         void SetColor(Color color) { m_Color = color; }
     };
@@ -27,9 +27,8 @@ namespace Geometry
         float m_Radius = 1.f;
 
     public:
-        Circle(float radius, Vector2 position, Color color) : Shape(position, color), m_Radius(radius) { ; }
-        void Draw(Vector2& position) const override                   { DrawCircle(position.x + m_Position.x, position.y + m_Position.y, m_Radius, m_Color); }
-        void Draw(Vector2& position, float& rotation) const override  { Draw(position); }
+        Circle(float radius, Color color, Vector2 position, float rotation) : Shape(color, position, rotation), m_Radius(radius) { ; }
+        void Draw() const override                   { DrawCircle(m_Position.x, m_Position.y, m_Radius, m_Color); }
     };
 
     struct Rectangle : public Shape
@@ -38,9 +37,8 @@ namespace Geometry
         Vector2 m_Size = { 2, 1 };
 
     public:
-        Rectangle(Vector2 size, Vector2 position, Color color) : Shape(position, color), m_Size(size) { ; }
-        void Draw(Vector2& position) const override { DrawRectangle((position.x + m_Position.x) - m_Size.x * 0.5f, (position.y + m_Position.y) - m_Size.y * 0.5f, m_Size.x, m_Size.y, m_Color); }
-        void Draw(Vector2& position, float& rotation) const override;
+        Rectangle(Vector2 size, Color color, Vector2 position, float rotation) : Shape(color, position, rotation), m_Size(size) { ; }
+        void Draw() const override;
     };
 
     struct Triangle : public Shape
@@ -51,9 +49,8 @@ namespace Geometry
         Vector2 m_V3 = { 2, 1 };
 
     public:
-        Triangle(Vector2 v1, Vector2 v2, Vector2 v3, Vector2 position, Color color);
-        void Draw(Vector2& position) const override { DrawTriangle(m_V1 + position + m_Position, m_V2 + position + m_Position, m_V3 + position + m_Position, m_Color); }
-        void Draw(Vector2& position, float& rotation) const override;
+        Triangle(Vector2 v1, Vector2 v2, Vector2 v3, Color color, Vector2 position, float rotation);
+        void Draw() const override;
     };
 }
 
