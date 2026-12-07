@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 
 # --- Interdire le build dans le dossier source (évite de polluer le repo) ---
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)

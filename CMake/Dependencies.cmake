@@ -13,7 +13,7 @@ endif()
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
 # Compile Raylib comme une partie du projet
-add_subdirectory("${RAYLIB_DIR}" "${CMAKE_BINARY_DIR}/external/raylib")
+add_subdirectory("${RAYLIB_DIR}" "${CMAKE_BINARY_DIR}/external/raylib" SYSTEM)
 
 # --- Vérification : la cible raylib doit exister ---
 if(NOT TARGET raylib)

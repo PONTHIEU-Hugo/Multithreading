@@ -1,7 +1,14 @@
 #include <iostream>
+#include "Assets.h"
+#include "App.h"
 
 int main()
 {
-    std::cout << "Hello World !" << std::endl;
+    ASSET_MANAGER;
+
+    App app("Musou", { 1280, 720 });
+    app.Run();
+
+    RELEASE_ASSET_MANAGER;
     return 0;
 }
