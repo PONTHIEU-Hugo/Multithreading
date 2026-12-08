@@ -21,10 +21,10 @@ struct AVector
 	std::mutex mutex;
 
 	template <typename F, typename... Args>
-	void add(F&& f, Args&&... args)
+	void add(F f, Args&&... args)
 	{
 		std::lock_guard<std::mutex> lock(mutex);
-		tasks.emplace_back([f = std::forward<F>(f), ...args = std::forward<Args>(args)]() mutable {f(std::move(args)...); });
+		tasks.push_back(f);
 	}
 
 	void executeAll()

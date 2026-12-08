@@ -2,15 +2,27 @@
 #define PLAYER
 
 #include "framework.h"
-
+#include "Attack.h"
 struct Asset;
 
-struct Player
+
+class Player
 {
-    Vector2 position = { 0.f, 0.f };
-    Vector2 speed = {100, 100};
-    float rotation = 0;
-    Asset* pAsset = nullptr;
+public:
+    Vector2 m_Position = { 0.f, 0.f };
+    Vector2 m_Speed = {100, 100};
+    float m_Rotation = 0;
+    bool m_Delay = true;
+    float m_delayCD = 0.5f;
+    Asset* m_pAsset = nullptr;
+    Asset* m_pAttackAsset = nullptr;
+    Attack::MonoAttack m_Atk;
+    Attack::MonoAttack m_SpeAtk;
+
+    Player();
+    void Update();
+    void Attack();
+    void SpecialAttack();
 };
 
 #endif

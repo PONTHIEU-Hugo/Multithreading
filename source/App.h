@@ -19,7 +19,7 @@ private:
     EnemyManager* m_pEnemyManager;
 
     Camera2D m_Camera = {};
-    Player m_Player;
+    Player* m_pPlayer = nullptr;
 
 public:
     App();

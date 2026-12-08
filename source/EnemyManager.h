@@ -8,6 +8,7 @@
 
 struct Asset;
 class Render;
+class Scheduler;
 
 class EnemyManager
 {

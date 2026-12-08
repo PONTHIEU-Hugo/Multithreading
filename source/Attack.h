@@ -2,7 +2,7 @@
 #define ATTACK
 
 #include "framework.h"
-
+#include "Chrono.h"
 namespace Attack
 {
     struct MonoAttack
@@ -10,6 +10,20 @@ namespace Attack
         int m_Damage = 1;
         float m_Cooldown = 1.f;
         float m_CurrentCooldown = 0.f;
+        bool ready = true;
+        void Update()
+        {
+            if (m_CurrentCooldown <= 0)
+                ready = true;
+            else if (!ready)
+                m_CurrentCooldown -= DELTA_TIME;
+
+        }
+        void ResetCD()
+        {
+            m_CurrentCooldown = m_Cooldown;
+            ready = false;
+        }
     };
 
     struct EnemyAttack
