@@ -5,36 +5,29 @@
 #include <tuple>
 #include <mutex>
 
-template <typename F, typename... Args>
 struct AVector
 {
-	std::vector<std::function<std::any()>> tasks;
+	std::vector<std::function<void()>> tasks;
 	std::mutex mutex;
 
 	template <typename F, typename... Args>
-	void add(F&& f, Args&&... a)
+	void add(F&& f, Args&&... args)
 	{
-		Task task(std::function <F> f, a);
-
-		std::lock_guard<std::mutex> lock(mtx);
-		tasks.emplace_back(std::move(task));
+		std::lock_guard<std::mutex> lock(mutex);
+		tasks.emplace_back([f = std::forward<F>(f), ...args = std::forward<Args>(args)]() mutable {f(std::move(args)...); });
 	}
-};
-struct Task
-{
-	std::function<F>(Args...) func;
-	std::tuple<Args...> args;
-	AVector(std::function<F(Args...)> f, Args... a) : func(std::move(f)), args(std::move(a)...)
-	{};
-	F execute()
+
+	void executeAll()
 	{
-		if constexpr (std::is_void_v<R>)
+		std::vector<std::function<void()>> toExecute;
+
 		{
-			std::apply(func, args);
-			return {};                       
+			std::lock_guard<std::mutex> lock(mutex);
+			toExecute.swap(tasks);
 		}
-		else
-			return std::apply(func, args);    
+		for (auto& task : toExecute) {
+			task(); 
+		}
 	}
 };
 #endif
