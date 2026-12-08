@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include "Chrono.h"
+#include "Scheduler.h"
 #include "Assets.h"
 #include "Render.h"
 #include "EnemyManager.h"
@@ -11,6 +12,8 @@ App::App() : App("App", { 300, 400 }) {}
 
 App::App(std::string windowName, Vector2 windowSize)
 {
+    m_pScheduler = new Scheduler();
+
     m_pRender = new Render(windowName, windowSize);
     m_pEnemyManager = new EnemyManager();
 

@@ -7,11 +7,14 @@
 
 class Render;
 class EnemyManager;
+class Scheduler;
 
 class App
 {
 private:
     bool m_IsRunning = false;
+    Scheduler* m_pScheduler = nullptr;
+
     Render* m_pRender = nullptr;
     EnemyManager* m_pEnemyManager;
 
