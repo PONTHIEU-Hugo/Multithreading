@@ -1,6 +1,8 @@
 #include "Assets.h"
 #ifdef ASSETS
 
+#include <rlgl.h>
+
 // ASSET STRUCT
 Asset::~Asset()
 {
@@ -8,10 +10,16 @@ Asset::~Asset()
         delete m_pShapes[i];
 }
 
-void Asset::Draw(Vector2 & position, float & rotation) const
+void Asset::Draw(Vector2& position, float& rotation) const
 {
+    rlPushMatrix();
+    rlTranslatef(position.x, position.y, 0.f);
+    rlRotatef(rotation, 0.f, 0.f, 1.f);
+
     for(Geometry::Shape* pShape : m_pShapes)
-        pShape->Draw(position, rotation);
+        pShape->Draw();
+    
+    rlPopMatrix();
 }
 
 // ASSET MANAGER

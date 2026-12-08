@@ -3,19 +3,18 @@
 
 #include "framework.h"
 #include <cstdint>
-#include <vector> // TODO: Remove std::vector
+#include "Movement.h"
+#include "Attack.h"
 
 struct Asset;
 class Render;
-
-constexpr size_t MAX_ENEMY = 1000;
 
 class EnemyManager
 {
 private:
     enum class ENEMY_STATUS : uint8_t{
         MOVE,
-        ATTACK,
+        ATTACKING,
         RELOAD,
         DEAD,
         
@@ -23,8 +22,8 @@ private:
     };
 
 private:
-    Vector2 m_Positions[MAX_ENEMY];
-    float m_Rotations[MAX_ENEMY];
+    Movement::EnemyMovement m_Movements;
+    Attack::EnemyAttack m_Attacks;
     Asset* m_pAssets[MAX_ENEMY];
     ENEMY_STATUS m_Status[MAX_ENEMY];
     uint16_t m_Alive = 0;
@@ -33,8 +32,11 @@ public:
     EnemyManager();
     ~EnemyManager();
 
-    void Update();
+    void Update(Scheduler* pScheduler);
     void Draw(Render* pRender);
+
+private:
+    void UpdateEnemyGroup(Movement::EnemyMovement& rMovements, size_t beginPoint, size_t updateSize);
 };
 
 #endif

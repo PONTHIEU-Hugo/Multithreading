@@ -6,10 +6,11 @@
 
 struct Asset;
 
+constexpr Vector2 DEFAULT_WINDOW_SIZE = {1920, 1080};
+
 class Render
 {
 private:
-    Vector2 m_WindowSize = { 1920, 1080 };
     bool m_IsDrawing = false;
 
 public:

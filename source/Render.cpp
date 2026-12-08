@@ -4,14 +4,11 @@
 #include <iostream>
 #include "Assets.h"
 
-Render::Render(std::string windowName)
-{
-    InitWindow(m_WindowSize.x, m_WindowSize.y, windowName.c_str());
-}
+Render::Render(std::string windowName) : Render(windowName, DEFAULT_WINDOW_SIZE) {}
 
-Render::Render(std::string windowName, Vector2 windowSize) : m_WindowSize(windowSize)
+Render::Render(std::string windowName, Vector2 windowSize)
 {
-    InitWindow(m_WindowSize.x, m_WindowSize.y, windowName.c_str());
+    InitWindow(windowSize.x, windowSize.y, windowName.c_str());
 }
 
 Render::~Render()
