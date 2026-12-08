@@ -30,19 +30,20 @@ int main()
     Vector2F vec;
    
 
+    /* exemple du Atomic Vector
     AVector av;
     av.add([&vec]() { vec.AddX(10); });
     av.add([&vec]() { vec.Addy(10); });
     av.add([&vec]() { vec.AddBoth(5,5); });
 
     av.executeAll();
+    */
 
-
-  /*  ASSET_MANAGER;
+    ASSET_MANAGER;
 
     App app("Musou", { 1280, 720 });
     app.Run();
 
-    RELEASE_ASSET_MANAGER;*/
+    RELEASE_ASSET_MANAGER;
     return 0;
 }

@@ -5,6 +5,16 @@
 #include <tuple>
 #include <mutex>
 
+
+/* exemple du Atomic Vector
+   AVector av;
+   av.add([&classPerso]() { classPerso.fonction(); });
+   av.add([&classPerso]() { classPerso.fonction(arg); });
+   av.add([&classPerso]() { classPerso.fonction(arg1,arg2); });
+
+   av.executeAll();
+   */
+
 struct AVector
 {
 	std::vector<std::function<void()>> tasks;
