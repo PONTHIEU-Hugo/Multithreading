@@ -31,9 +31,9 @@ endif()
 
 # --- Copie du dossier data à côté de l'exécutable après chaque build ---
 # PROJECT_DATA_FOLDER vient du CMakeLists racine (les variables descendent)
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${PROJECT_DATA_FOLDER}"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/data"
-    COMMENT "Copie du dossier data..."
-)
+#add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+#    COMMAND ${CMAKE_COMMAND} -E copy_directory
+#            "${PROJECT_DATA_FOLDER}"
+#            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/data"
+#   COMMENT "Copie du dossier data..."
+#)

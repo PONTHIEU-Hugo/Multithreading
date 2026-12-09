@@ -15,29 +15,56 @@
    av.executeAll();
    */
 
-struct AVector
+
+template <typename T>
+class AVector
 {
-	std::vector<std::function<void()>> tasks;
+	std::vector<T> vector;
 	std::mutex mutex;
 
-	template <typename F, typename... Args>
-	void add(F f, Args&&... args)
+public:
+	void Push_Back(const T& value)
 	{
 		std::lock_guard<std::mutex> lock(mutex);
-		tasks.push_back(f);
+		vector.push_back(value);
 	}
-
-	void executeAll()
+	void Pop_Back()
 	{
-		std::vector<std::function<void()>> toExecute;
-
-		{
-			std::lock_guard<std::mutex> lock(mutex);
-			toExecute.swap(tasks);
-		}
-		for (auto& task : toExecute) {
-			task(); 
-		}
+		std::lock_guard<std::mutex> lock(mutex);
+		vector.pop_back();
 	}
+	void Clear()
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		vector.clear();
+	}
+	T* Data()
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		if (vector.size == 0)
+			return;
+		return vector.data();
+	}
+	const T& Get(int index)
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		if (index >= vector.size())
+			return;
+		return &vector[index];
+	}
+
+	void Set(int index,const T& value)
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		if (index >= vector.size())
+			return;
+		vector[index] = value;
+	}
+	int Size()
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		return vector.size();
+	}
+
 };
 #endif

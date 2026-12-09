@@ -6,14 +6,19 @@
 
 struct Task
 {
+	using ftype_t = std::function<void(void)>;
+
+
 private:
-	std::function<void()> method;
+	ftype_t method;
 
 public:
 	Task() = default;
 
-	template <typename Function, typename ... argumentsTs>
-	void SetMethod(Function&& function, argumentsTs&& ... args);
+	void SetMethod(ftype_t function)
+	{ 
+		method = (function);
+	}
 
 	void operator()()
 	{

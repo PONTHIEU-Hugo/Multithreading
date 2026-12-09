@@ -14,7 +14,7 @@ project(Multithreading
 )
 
 # --- Chemins partagés (visibles dans les sous-dossiers) ---
-set(PROJECT_DATA_FOLDER "${CMAKE_CURRENT_SOURCE_DIR}/data")
+# set(PROJECT_DATA_FOLDER "${CMAKE_CURRENT_SOURCE_DIR}/data")
 
 # --- Standard C++ (s'applique à toutes les cibles du projet) ---
 set(CMAKE_CXX_STANDARD 20)
