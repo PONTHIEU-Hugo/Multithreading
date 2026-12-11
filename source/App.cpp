@@ -52,6 +52,7 @@ void App::Update()
     HandleInput();
     m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
 
+    m_pPlayer->Update();
     m_pPlayer->m_Rotation = GetPlayerRotation();
 }
 
@@ -77,6 +78,8 @@ void App::HandleInput()
         m_pPlayer->m_Position.x -= m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
     if(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
         m_pPlayer->m_Position.x += m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
+    if (IsKeyDown(KEY_SPACE))
+        m_pPlayer->Attack();
 }
 
 float App::GetPlayerRotation()

@@ -1,0 +1,26 @@
+#ifndef COLLIDERMANAGER
+#define COLLIDERMANAGER
+#include "framework.h"
+#include <functional>
+#include "Chrono.h"
+#include "AVector.h"
+#include "Collider.h"
+#include "Scheduler.h"
+class ColliderManager
+{
+private:
+	static ColliderManager* s_pInstance;
+	AVector<Collider*> m_Colliders;
+	AVector<int> m_IndexToErase;
+	Scheduler* m_pScheduler = nullptr;
+public:
+	static ColliderManager* GetInstance();
+	void AddScheduler(Scheduler* scheduler) { m_pScheduler = scheduler; }
+	static void Release();
+	static void AddCollider(Collider* pCollider);
+	void UpdateList();
+	void UpdateColliders();
+	void ApplyColision(int c1, int c2);
+};
+
+#endif

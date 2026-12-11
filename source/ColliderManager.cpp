@@ -1,0 +1,91 @@
+#include "ColliderManager.h"
+
+#include "Task.h"
+ColliderManager* ColliderManager::GetInstance()
+{
+	if (s_pInstance == nullptr) s_pInstance = new ColliderManager();
+	return s_pInstance;
+}
+void ColliderManager::Release()
+{
+	if (s_pInstance != nullptr)
+	{
+		delete s_pInstance;
+		s_pInstance = nullptr;
+	}
+}
+void ColliderManager::AddCollider(Collider* pCollider)
+{
+	s_pInstance->m_Colliders.Push_Back(pCollider);
+
+}
+
+void ColliderManager::UpdateList()
+{
+	for (int i = 0 ; i < m_Colliders.Size(); i++)
+	{
+		if (m_Colliders.Get(i)->IsAPojectile)
+		{
+			ProjectileCollider* projectileC = (ProjectileCollider*)m_Colliders.Get(i);
+			projectileC->UpdateProjectile();
+			if (projectileC->CheckProjectile())
+				m_IndexToErase.Push_Back(i);
+		}
+		else if (m_Colliders.Get(i)->IsAPojectile)
+		{
+			CharacterCollider* CharacterC = (CharacterCollider*)m_Colliders.Get(i);
+			if (CharacterC->m_IsDead)
+				m_IndexToErase.Push_Back(i);
+		}
+	}
+
+	for (int i = 0 ; i<m_IndexToErase.Size();i++)
+	{
+		m_Colliders.Erase(m_IndexToErase.Get(i));
+	}
+}
+
+void ColliderManager::UpdateColliders()
+{
+	if (m_pScheduler == nullptr)
+		return;
+
+	for (int i = 0; i < m_Colliders.Size(); i++)
+	{
+		Collider* c1 = m_Colliders.Get(i);
+		for (int j = i+1; j < m_Colliders.Size(); j++)
+		{
+			Collider* c2 = m_Colliders.Get(j);
+			if (CheckCollisionBoxes(c1->bbox, c2->bbox))
+			{
+				if (c1->IsAPojectile && c2->IsAPojectile)
+					continue;
+				else if (!c1->IsAPojectile && !c2->IsAPojectile)
+					continue;
+				else
+					ApplyColision(i,j);
+			}
+		}
+	}
+}
+
+void ColliderManager::ApplyColision(int c1,int c2)
+{
+	CharacterCollider* characterC = nullptr;
+	ProjectileCollider* projectileC = nullptr ;
+	if (m_Colliders.Get(c1)->IsAPojectile)
+	{
+		 characterC = (CharacterCollider*)m_Colliders.Get(c2);
+		 projectileC = (ProjectileCollider*)m_Colliders.Get(c1);
+		m_IndexToErase.Push_Back(c1);
+	}
+	else
+	{
+		characterC = (CharacterCollider*)m_Colliders.Get(c1);
+		projectileC = (ProjectileCollider*)m_Colliders.Get(c2);
+		m_IndexToErase.Push_Back(c2);
+	}
+	Task* pTask = new Task();
+	pTask->SetMethod([characterC, projectileC]() {characterC->m_HPfunction(projectileC->m_Damage); });
+	m_pScheduler->PushTask(pTask);
+}

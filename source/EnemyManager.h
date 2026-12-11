@@ -28,7 +28,7 @@ private:
     Asset* m_pAssets[MAX_ENEMY];
     ENEMY_STATUS m_Status[MAX_ENEMY];
     uint16_t m_Alive = 0;
-
+    BoundingBox m_bboxs[MAX_ENEMY];
 public:
     EnemyManager();
     ~EnemyManager();

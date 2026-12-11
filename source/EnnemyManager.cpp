@@ -24,6 +24,11 @@ EnemyManager::EnemyManager()
     m_pAssets[0] = pAssetCAC;
     m_Status[0] = ENEMY_STATUS::MOVE;
     m_Alive++;
+
+    for (uint16_t i = 0; i < m_Alive; i++)
+    {
+        m_bboxs[i].min = {};
+    }
 }
 
 EnemyManager::~EnemyManager()

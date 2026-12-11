@@ -3,6 +3,7 @@
 
 #include "framework.h"
 #include "Attack.h"
+#include "Collider.h"
 struct Asset;
 
 
@@ -11,8 +12,10 @@ class Player
 public:
     Vector2 m_Position = { 0.f, 0.f };
     Vector2 m_Speed = {100, 100};
+    int m_HP = 50;
+    Collider m_PlayerCollider;
     float m_Rotation = 0;
-    bool m_Delay = true;
+    bool m_Delay = false;
     float m_delayCD = 0.5f;
     Asset* m_pAsset = nullptr;
     Asset* m_pAttackAsset = nullptr;
@@ -23,6 +26,7 @@ public:
     void Update();
     void Attack();
     void SpecialAttack();
+    void UpdateDelayCD();
 };
 
 #endif

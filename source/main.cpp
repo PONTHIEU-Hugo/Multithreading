@@ -1,17 +1,17 @@
 #include <iostream>
 #include "Assets.h"
 #include "App.h"
-#include "AtomicVector.h"
+#include "AVector.h"
 #include <cassert>
 
 
 int main()
 {
-   /* ASSET_MANAGER;
+    ASSET_MANAGER;
 
     App app("Musou", { 1280, 720 });
     app.Run();
 
-    RELEASE_ASSET_MANAGER;*/
+    RELEASE_ASSET_MANAGER;
     return 0;
 }

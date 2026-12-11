@@ -33,6 +33,11 @@ public:
 		std::lock_guard<std::mutex> lock(mutex);
 		vector.pop_back();
 	}
+	void Erase(int index)
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		vector.erase(vector.begin() + index);
+	}
 	void Clear()
 	{
 		std::lock_guard<std::mutex> lock(mutex);
@@ -41,7 +46,7 @@ public:
 	T* Data()
 	{
 		std::lock_guard<std::mutex> lock(mutex);
-		if (vector.size == 0)
+		if (vector.size() == 0)
 			return;
 		return vector.data();
 	}
@@ -49,8 +54,8 @@ public:
 	{
 		std::lock_guard<std::mutex> lock(mutex);
 		if (index >= vector.size())
-			return;
-		return &vector[index];
+			return T();
+		return vector[index];
 	}
 
 	void Set(int index,const T& value)
