@@ -4,6 +4,6 @@
 #include <raylib.h>
 #include <raymath.h>
 
-constexpr size_t MAX_ENEMY = 1000;
+constexpr size_t MAX_ENEMY = 10;
 
 #endif

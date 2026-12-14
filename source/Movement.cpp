@@ -1,0 +1,34 @@
+#include "Movement.h"
+
+#ifdef MOVEMENT
+#include <cmath>
+#include <algorithm>
+#include <iostream>
+
+Movement::EnemyMovement::EnemyMovement()
+{
+    std::fill(m_Positions, &m_Positions[MAX_ENEMY], Vector2(0, 0));
+    std::fill(m_Rotations, &m_Rotations[MAX_ENEMY], 0.f);
+    std::fill(m_Speeds, &m_Speeds[MAX_ENEMY], 100.f);
+}
+
+void Movement::EnemyMovement::Swap(size_t a, size_t b)
+{
+    if(a >= MAX_ENEMY || b >= MAX_ENEMY)
+    {
+        std::cout << (a >= MAX_ENEMY ? "EnemyAttack swap A was out of array" : "EnemyAttack swap B was out of array") << std::endl;
+        return;
+    }
+
+    std::swap(m_Positions[a], m_Positions[b]);
+    std::swap(m_Rotations[a], m_Rotations[b]);
+    std::swap(m_Speeds[a], m_Speeds[b]);
+}
+
+float Movement::LookTo(Vector2 position, Vector2 target)
+{
+    Vector2 dir = target - position;
+    return std::atan2f(dir.y, dir.x) * RAD2DEG;
+}
+
+#endif

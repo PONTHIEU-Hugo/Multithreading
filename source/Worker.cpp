@@ -12,6 +12,11 @@ Worker::~Worker()
 	WaitEnd();
 }
 
+void Worker::WaitEnd()
+{
+	if (m_Thread.joinable()) m_Thread.join();
+}
+
 void Worker::Loop(std::stop_token stopToken, Scheduler* pScheduler)
 {
 	std::atomic<bool>* pAppRun = &pScheduler->m_Run;
@@ -23,6 +28,7 @@ void Worker::Loop(std::stop_token stopToken, Scheduler* pScheduler)
 			break;
 		(*pTask)();
 		delete pTask;
+		pScheduler->TaskDone();
 	}
 }
 
