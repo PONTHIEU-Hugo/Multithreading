@@ -51,10 +51,10 @@ void App::Run()
 void App::Update()
 {
     HandleInput();
-    m_pEnemyManager->Update(m_pScheduler, &m_Player);
+    m_pEnemyManager->Update(m_pScheduler, m_pPlayer);
 
     m_pPlayer->Update();
-    m_Player.m_Rotation = Movement::LookTo(m_Player.position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
+    m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
 
     m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
     m_pScheduler->WaitForEnd();

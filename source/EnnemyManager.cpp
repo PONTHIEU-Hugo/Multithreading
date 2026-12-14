@@ -105,19 +105,19 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
                 break;
                 
             m_Status[i] = ENEMY_STATUS::MOVE;
-            m_Movements.m_Positions[i] = pPlayer->position + Vector2(random::GetRandomFloat(50, 500), random::GetRandomFloat(50, 500));
+            m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(50, 500), random::GetRandomFloat(50, 500));
             break;
         }
         case ENEMY_STATUS::MOVE:
         {
-            if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->position) <= m_Attacks.m_Radius[i])
+            if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) <= m_Attacks.m_Radius[i])
                 m_Status[i] = ENEMY_STATUS::ATTACKING;
             // TODO: Add death transition
             break;
         }
         case ENEMY_STATUS::ATTACKING:
         {
-            if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->position) > m_Attacks.m_Radius[i])
+            if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) > m_Attacks.m_Radius[i])
                 m_Status[i] = ENEMY_STATUS::MOVE;
             else if(m_Attacks.m_CurrentCooldown[i] < m_Attacks.m_Cooldown[i])
                 m_Status[i] = ENEMY_STATUS::RELOAD;
@@ -203,7 +203,7 @@ void EnemyManager::UpdateMovings_sca(size_t beginPoint, size_t updateSize, Playe
 {
     float dt = DELTA_TIME_F;
     for(size_t i = beginPoint; i < beginPoint + updateSize; i++)
-        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
+        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
 }
 void EnemyManager::UpdateMovings_128(size_t beginPoint, size_t updateSize, Player *pPlayer)
 {
@@ -222,7 +222,7 @@ void EnemyManager::UpdateMovings_128(size_t beginPoint, size_t updateSize, Playe
         __m128 positions = _mm_loadu_ps(&m_Movements.m_Positions[i].x);
         Vector2 v2Directions[2] = {};
         for(size_t j = 0; j < step; j++)
-            v2Directions[j] = Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i + j]);
+            v2Directions[j] = Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i + j]);
         __m128 directions = _mm_loadu_ps(&v2Directions->x);
 
         speedLo = _mm_mul_ps(speedLo, directions);
@@ -231,7 +231,7 @@ void EnemyManager::UpdateMovings_128(size_t beginPoint, size_t updateSize, Playe
 
         positions = _mm_loadu_ps(&m_Movements.m_Positions[i + step].x);
         for(size_t j = 0; j < step; j++)
-            v2Directions[j] = Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i + j + step]);
+            v2Directions[j] = Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i + j + step]);
         directions = _mm_loadu_ps(&v2Directions->x);
 
         speedHi = _mm_mul_ps(speedHi, directions);
@@ -239,7 +239,7 @@ void EnemyManager::UpdateMovings_128(size_t beginPoint, size_t updateSize, Playe
         _mm_storeu_ps(&m_Movements.m_Positions[i + step].x, speedHi);
     }
     for(size_t i = beginPoint + simdEnd; i < beginPoint + updateSize; i++)
-        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
+        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
 }
 SIMD_TARGET_AVX2
 void EnemyManager::UpdateMovings_256(size_t beginPoint, size_t updateSize, Player *pPlayer)
@@ -265,7 +265,7 @@ void EnemyManager::UpdateMovings_256(size_t beginPoint, size_t updateSize, Playe
         __m256 positions = _mm256_loadu_ps(&m_Movements.m_Positions[i].x);
         Vector2 v2Directions[4] = {};
         for(size_t j = 0; j < step; j++)
-            v2Directions[j] = Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i + j]);
+            v2Directions[j] = Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i + j]);
         __m256 directions = _mm256_loadu_ps(&v2Directions->x);
 
         speedLo = _mm256_mul_ps(speedLo, directions);
@@ -274,7 +274,7 @@ void EnemyManager::UpdateMovings_256(size_t beginPoint, size_t updateSize, Playe
 
         positions = _mm256_loadu_ps(&m_Movements.m_Positions[i + step].x);
         for(size_t j = 0; j < step; j++)
-            v2Directions[j] = Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i + j + step]);
+            v2Directions[j] = Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i + j + step]);
         directions = _mm256_loadu_ps(&v2Directions->x);
 
         speedHi = _mm256_mul_ps(speedHi, directions);
@@ -282,7 +282,7 @@ void EnemyManager::UpdateMovings_256(size_t beginPoint, size_t updateSize, Playe
         _mm256_storeu_ps(&m_Movements.m_Positions[i + step].x, speedHi);
     }
     for(size_t i = beginPoint + simdEnd; i < beginPoint + updateSize; i++)
-        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
+        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
 }
 SIMD_TARGET_AVX512
 void EnemyManager::UpdateMovings_512(size_t beginPoint, size_t updateSize, Player *pPlayer)
@@ -303,7 +303,7 @@ void EnemyManager::UpdateMovings_512(size_t beginPoint, size_t updateSize, Playe
         __m512 positions = _mm512_loadu_ps(&m_Movements.m_Positions[i].x);
         Vector2 v2Directions[8];
         for(size_t j = 0; j < step; j++)
-            v2Directions[j] = Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i + j]);
+            v2Directions[j] = Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i + j]);
         __m512 directions = _mm512_loadu_ps(&v2Directions->x);
 
         speed16 = _mm512_mul_ps(speed16, directions);
@@ -311,7 +311,7 @@ void EnemyManager::UpdateMovings_512(size_t beginPoint, size_t updateSize, Playe
         _mm512_storeu_ps(&m_Movements.m_Positions[i].x, speed16);
     }
     for(size_t i = beginPoint + simdEnd; i < beginPoint + updateSize; i++)
-        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
+        m_Movements.m_Positions[i] += Vector2Normalize(pPlayer->m_Position - m_Movements.m_Positions[i]) * (m_Movements.m_Speeds[i] * dt);
 }
 
 // Attacking

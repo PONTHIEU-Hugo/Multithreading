@@ -46,7 +46,7 @@ public:
 	bool m_IsDead = false;
 
 	CharacterCollider(Vector2 pos, Vector2 size, ColliderType t) : Collider(pos, size, t) {};
-	void AddHPfunction(std::function<void(int)>& HPFunction)
+	void AddHPfunction(std::function<void(int)> HPFunction)
 	{
 		m_HPfunction = HPFunction;
 	}
@@ -75,7 +75,7 @@ public:
 		UpdateProjectile();
 	}
 	bool CheckProjectile(){return (m_Timer <= 0);}
-	void UpdateProjectile() { m_Timer -= DELTA_TIME; }
+	void UpdateProjectile() { m_Timer -= DELTA_TIME_F; }
 };
 
 #endif

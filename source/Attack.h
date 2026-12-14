@@ -16,7 +16,7 @@ namespace Attack
             if (m_CurrentCooldown <= 0)
                 ready = true;
             else if (!ready)
-                m_CurrentCooldown -= DELTA_TIME;
+                m_CurrentCooldown -= DELTA_TIME_F;
 
         }
         void ResetCD()

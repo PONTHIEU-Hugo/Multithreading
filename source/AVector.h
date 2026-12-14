@@ -47,7 +47,7 @@ public:
 	{
 		std::lock_guard<std::mutex> lock(mutex);
 		if (vector.size() == 0)
-			return;
+			return new T();
 		return vector.data();
 	}
 	const T& Get(int index)

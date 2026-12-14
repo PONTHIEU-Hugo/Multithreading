@@ -16,7 +16,7 @@ public:
     Vector2 m_Speed = {100, 100};
 
     int m_HP = 50;
-    CharacterCollider m_PlayerCollider;
+    CharacterCollider* m_pPlayerCollider;
     float m_Rotation = 0;
     float m_delayCD = 0.5f;
 
@@ -32,6 +32,8 @@ public:
     void Attack();
     void SpecialAttack();
     void UpdateDelayCD();
+
+    void LooseHp(int damage);
 };
 
 #endif

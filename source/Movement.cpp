@@ -9,7 +9,7 @@ Movement::EnemyMovement::EnemyMovement()
 {
     std::fill(m_Positions, &m_Positions[MAX_ENEMY], Vector2(0, 0));
     std::fill(m_Rotations, &m_Rotations[MAX_ENEMY], 0.f);
-    std::fill(m_Speeds, &m_Speeds[MAX_ENEMY], 100.f);
+    std::fill(m_Speeds, &m_Speeds[MAX_ENEMY], 50.f);
 }
 
 void Movement::EnemyMovement::Swap(size_t a, size_t b)

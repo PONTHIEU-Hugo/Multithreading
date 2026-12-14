@@ -49,7 +49,7 @@ void Player::UpdateDelayCD()
     }
     else if (m_Delay)
     {
-        m_delayCD -= DELTA_TIME;
+        m_delayCD -= DELTA_TIME_F;
 
     }
 }
