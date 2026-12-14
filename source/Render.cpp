@@ -18,8 +18,10 @@ Render::~Render()
 
 void Render::Draw(Vector2* rPos, float* rRot, Asset** pAssets, size_t size)
 {
+    // m_BM.Start();
     for(size_t i = 0; i < size; i++)
         Draw(rPos[i], rRot[i], pAssets[i]);
+    // m_BM.Stop();
 }
 
 void Render::Draw(Vector2& rPos, float& rRot, Asset* pAsset)

@@ -1,11 +1,13 @@
 #include "App.h"
 #ifdef APP
 
+#include <iostream>
 #include "Chrono.h"
 #include "Scheduler.h"
 #include "Assets.h"
 #include "Render.h"
 #include "EnemyManager.h"
+#include "Player.h"
 #include "ColliderManager.h"
 
 App::App() : App("App", { 300, 400 }) {}
@@ -50,8 +52,12 @@ void App::Run()
 
 void App::Update()
 {
+    
     HandleInput();
+
+    // m_BM.Start();
     m_pEnemyManager->Update(m_pScheduler, m_pPlayer);
+    // m_BM.Stop();
 
     m_pPlayer->Update();
     m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
@@ -62,10 +68,14 @@ void App::Update()
 
 void App::Draw()
 {
+    
     m_pRender->BeginDraw();
     BeginMode2D(m_Camera);
 
+    m_BM.Start();
     m_pEnemyManager->Draw(m_pRender);
+    m_BM.Stop();
+
     m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
 
     EndMode2D();

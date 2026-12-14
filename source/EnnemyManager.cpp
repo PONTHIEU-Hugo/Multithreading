@@ -17,8 +17,8 @@ EnemyManager::EnemyManager()
 {
     // TODO: Create Enemies assets
     Asset* pAssetCAC = new Asset();
-    pAssetCAC->m_pShapes.push_back(new Geometry::Circle(20.f, RED, {0, 0}, 0));
-    pAssetCAC->m_pShapes.push_back(new Geometry::Rectangle({10, 20}, GRAY, {25, 0}, 45));
+    pAssetCAC->m_pShapes.push_back(new Geometry::Rectangle({20.f, 20.f}, RED, {0, 0}, 0));
+    pAssetCAC->m_pShapes.push_back(new Geometry::Rectangle({10.f, 20.f}, GRAY, {25, 0}, 45));
     ASSET_MANAGER->AddAsset(pAssetCAC);
 
     std::fill(m_pAssets, &m_pAssets[MAX_ENEMY], pAssetCAC);
@@ -35,19 +35,25 @@ void EnemyManager::Update(Scheduler* pScheduler, Player* pPlayer)
     size_t current = 0;
     while(current + UPDATE_CHUNK_SIZE < MAX_ENEMY)
     {
-        //Task* pTask = new Task();
         // TODO: Fix scheduler task adding
         size_t updateSize = UPDATE_CHUNK_SIZE;
-        // pTask->SetMethod(
-        //     [this, current, updateSize, pPlayer]()
-        //     { this->UpdateEnemyGroup(current, updateSize, pPlayer); }
-        // );
-        //pScheduler->PushTask(pTask);
-        UpdateEnemyGroup(current, updateSize, pPlayer);
+
+        if(MULTITHREADING == 1)
+        {
+            Task* pTask = new Task();
+            pTask->SetMethod(
+                [this, current, updateSize, pPlayer]()
+                { this->UpdateEnemyGroup(current, updateSize, pPlayer); }
+            );
+            pScheduler->PushTask(pTask);
+        }
+        else
+            UpdateEnemyGroup(current, updateSize, pPlayer);
         current += UPDATE_CHUNK_SIZE;
     }
-    //pScheduler->WaitForEnd();
     UpdateEnemyGroup(current, MAX_ENEMY - current, pPlayer);
+    if(MULTITHREADING == 1)
+        pScheduler->WaitForEnd();
 }
 
 void EnemyManager::Draw(Render *pRender)
@@ -61,7 +67,7 @@ void EnemyManager::Draw(Render *pRender)
     while(current + UPDATE_CHUNK_SIZE < MAX_ENEMY)
     {
         ChunkInfo& rChunkInfo = m_ChunkInfo[current / UPDATE_CHUNK_SIZE];
-        pRender->Draw(&m_Movements.m_Positions[current], &m_Movements.m_Rotations[current], &m_pAssets[current], UPDATE_CHUNK_SIZE - rChunkInfo.deadStart);
+        pRender->Draw(&m_Movements.m_Positions[current], &m_Movements.m_Rotations[current], &m_pAssets[current], rChunkInfo.deadStart);
         current += UPDATE_CHUNK_SIZE;
     }
     if(current == MAX_ENEMY) return;
@@ -105,7 +111,7 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
                 break;
                 
             m_Status[i] = ENEMY_STATUS::MOVE;
-            m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(50, 500), random::GetRandomFloat(50, 500));
+            m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(-500, 500), random::GetRandomFloat(-500, 500));
             break;
         }
         case ENEMY_STATUS::MOVE:
@@ -318,7 +324,11 @@ void EnemyManager::UpdateMovings_512(size_t beginPoint, size_t updateSize, Playe
 
 void EnemyManager::UpdateAttackings(size_t beginPoint, size_t updateSize, Player *pPlayer)
 {
-    // TODO: Complete comportement when ennemy attack
+    for(size_t i = beginPoint; i < beginPoint + updateSize; i++)
+    {
+        pPlayer->LooseHp(m_Attacks.m_Damage[i]);
+        m_Attacks.m_CurrentCooldown[i] = 0;
+    }
 }
 
 // Reloading

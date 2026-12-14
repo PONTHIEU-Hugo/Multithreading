@@ -29,7 +29,7 @@ private:
         size_t deadStart = 0;
     };
 
-    static constexpr size_t UPDATE_CHUNK_SIZE = 64;
+    static constexpr size_t UPDATE_CHUNK_SIZE = 1024;
     static constexpr size_t CHUNK_COUNT = (MAX_ENEMY + UPDATE_CHUNK_SIZE - 1) / UPDATE_CHUNK_SIZE;
 
 private:

@@ -3,6 +3,7 @@
 
 #include "framework.h"
 #include <string>
+#include "Benchmark.h"
 
 struct Asset;
 
@@ -12,6 +13,7 @@ class Render
 {
 private:
     bool m_IsDrawing = false;
+    Benchmark m_BM;
 
 public:
     Render(std::string windowName);
