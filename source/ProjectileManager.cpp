@@ -1,5 +1,6 @@
 #include "ProjectileManager.h"
 #include "Render.h"
+#include <queue>
 #ifdef PROJECTILEMANAGER
 
 ProjectileManager* ProjectileManager::s_pInstance = nullptr;
@@ -31,12 +32,17 @@ void ProjectileManager::AddCollider(Projectile pCollider)
 }
 void ProjectileManager::Update()
 {
-	std::vector<int> IndexToDelete;
+	std::priority_queue<int> IndexToDelete;
 	for (int i = 0; i < m_Projectiles.size(); i++)
 	{
 		m_Projectiles[i].Update();
 		if (m_Projectiles[i].m_Timer <= 0)
-			IndexToDelete.push_back(i);
+			IndexToDelete.push(i);
+	}
+	while (!IndexToDelete.empty())
+	{
+		m_Projectiles.erase(m_Projectiles.begin() + IndexToDelete.top());
+		IndexToDelete.pop();
 	}
 }
 void ProjectileManager::Draw(Render* pRender)

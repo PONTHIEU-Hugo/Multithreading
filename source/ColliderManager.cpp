@@ -3,6 +3,7 @@
 #include "Task.h"
 #include <iostream>
 
+
 #ifdef COLLIDERMANAGER
 ColliderManager* ColliderManager::s_pInstance = nullptr;
 
@@ -49,24 +50,27 @@ void ColliderManager::UpdateColliders()
 	{
 		m_Colliders.Get(i)->Update();
 
-		if (m_Colliders.Get(i)->IsAPojectile)
+		if (m_Colliders.Get(i) == nullptr)
+		{
+			m_IndexToErase.push(i);
+		}
+		else if (m_Colliders.Get(i)->IsAPojectile)
 		{
 			ProjectileCollider* projectileC = (ProjectileCollider*)m_Colliders.Get(i);
-			projectileC->UpdateProjectile();
 			if (projectileC->CheckProjectile())
-				m_IndexToErase.Push_Back(i);
+				m_IndexToErase.push(i);
 		}
 		else if (m_Colliders.Get(i)->IsAPojectile)
 		{
 			CharacterCollider* CharacterC = (CharacterCollider*)m_Colliders.Get(i);
 			if (CharacterC->m_IsDead)
-				m_IndexToErase.Push_Back(i);
+				m_IndexToErase.push(i);
 		}
 	}
-
-	for (int i = 0 ; i<m_IndexToErase.Size();i++)
+	while (!m_IndexToErase.empty())
 	{
-		m_Colliders.Erase(m_IndexToErase.Get(i));
+		m_Colliders.Erase(m_IndexToErase.top());
+		m_IndexToErase.pop();
 	}
 }
 
@@ -113,13 +117,13 @@ void ColliderManager::ApplyColision(int c1,int c2)
 	{
 		 characterC = (CharacterCollider*)m_Colliders.Get(c2);
 		 projectileC = (ProjectileCollider*)m_Colliders.Get(c1);
-		m_IndexToErase.Push_Back(c1);
+		m_IndexToErase.push(c1);
 	}
 	else
 	{
 		characterC = (CharacterCollider*)m_Colliders.Get(c1);
 		projectileC = (ProjectileCollider*)m_Colliders.Get(c2);
-		m_IndexToErase.Push_Back(c2);
+		m_IndexToErase.push(c2);
 	}
 	Task* pTask = new Task();
 	pTask->SetMethod([characterC, projectileC]() {characterC->m_HPfunction(projectileC->m_Damage); });

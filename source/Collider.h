@@ -68,7 +68,6 @@ public:
 	void Update() override
 	{
 		Collider::Update();
-		UpdateProjectile();
 	}
 	bool CheckProjectile() { return m_TimerFinish; }
 };

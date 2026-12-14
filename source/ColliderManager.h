@@ -6,12 +6,13 @@
 #include "AVector.h"
 #include "Collider.h"
 #include "Scheduler.h"
+#include <queue>
 class ColliderManager
 {
 private:
 	static ColliderManager* s_pInstance ;
 	AVector<Collider*> m_Colliders;
-	AVector<int> m_IndexToErase;
+	std::priority_queue<int> m_IndexToErase;
 	Scheduler* m_pScheduler = nullptr;
 public:
 	ColliderManager();
