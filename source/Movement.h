@@ -16,6 +16,7 @@ namespace Movement
     {
         // TODO: Use AtomicVector
         Vector2 m_Positions[MAX_ENEMY];
+        Vector2 m_Size[MAX_ENEMY];
         float m_Speeds[MAX_ENEMY];
         float m_Rotations[MAX_ENEMY];
 

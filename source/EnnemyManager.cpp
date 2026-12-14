@@ -12,6 +12,7 @@
 #include "Render.h"
 #include "Assets.h"
 #include "Player.h"
+#include "ColliderManager.h"
 
 EnemyManager::EnemyManager()
 {
@@ -23,6 +24,14 @@ EnemyManager::EnemyManager()
 
     std::fill(m_pAssets, &m_pAssets[MAX_ENEMY], pAssetCAC);
     std::fill(m_Status, &m_Status[MAX_ENEMY], ENEMY_STATUS::DEAD);
+    for (int i = 0; i < MAX_ENEMY; i++)
+    {
+        m_pEnnemiesColliders[i] = new CharacterCollider(m_Movements.m_Positions[i], m_Movements.m_Size[i], ColliderType::ENNEMIES_BOX);
+        auto* hpTarget = &m_ennemiHP[i];
+        m_pEnnemiesColliders[i]->AddHPfunction([hpTarget](int damage) {hpTarget->LooseHp(damage);});
+        ColliderManager::AddCollider((Collider*)m_pEnnemiesColliders[i]);
+    }
+
 }
 
 EnemyManager::~EnemyManager()
@@ -88,7 +97,9 @@ void EnemyManager::SwapEnemies(size_t a, size_t b)
     if(a >= MAX_ENEMY || b >= MAX_ENEMY) return;
 
     std::swap(m_Status[a], m_Status[b]);
+    std::swap(m_ennemiHP[a], m_ennemiHP[b]);
     std::swap(m_pAssets[a], m_pAssets[b]);
+    std::swap(m_pEnnemiesColliders[a], m_pEnnemiesColliders[b]);
     m_Movements.Swap(a, b);
     m_Attacks.Swap(a, b);
 }
@@ -104,15 +115,19 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
             if(random::GetRandomInt(0, 100) > 25)
                 break;
                 
-            m_Status[i] = ENEMY_STATUS::MOVE;
             m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(50, 500), random::GetRandomFloat(50, 500));
+            m_Movements.m_Size[i] = Vector2(random::GetRandomFloat(10, 100), random::GetRandomFloat(10, 100));
             break;
         }
         case ENEMY_STATUS::MOVE:
         {
             if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) <= m_Attacks.m_Radius[i])
                 m_Status[i] = ENEMY_STATUS::ATTACKING;
-            // TODO: Add death transition
+            if (m_ennemiHP[i].hp <= 0)
+            {
+                m_Status[i] = ENEMY_STATUS::DEAD;
+                m_pEnnemiesColliders[i]->m_IsDead = true;
+            }
             break;
         }
         case ENEMY_STATUS::ATTACKING:
@@ -121,13 +136,22 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
                 m_Status[i] = ENEMY_STATUS::MOVE;
             else if(m_Attacks.m_CurrentCooldown[i] < m_Attacks.m_Cooldown[i])
                 m_Status[i] = ENEMY_STATUS::RELOAD;
-            // TODO: Add death transition
+            if (m_ennemiHP[i].hp <= 0)
+            {
+                m_Status[i] = ENEMY_STATUS::DEAD;
+                m_pEnnemiesColliders[i]->m_IsDead = true;
+            }
             break;
         }
         case ENEMY_STATUS::RELOAD:
         {
             if(m_Attacks.m_CurrentCooldown[i] >= m_Attacks.m_Cooldown[i])
                 m_Status[i] = ENEMY_STATUS::ATTACKING;
+            if (m_ennemiHP[i].hp <= 0)
+            {
+                m_Status[i] = ENEMY_STATUS::DEAD;
+                m_pEnnemiesColliders[i]->m_IsDead = true;
+            }
             break;
         }
         

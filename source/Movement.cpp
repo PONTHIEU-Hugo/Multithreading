@@ -8,6 +8,7 @@
 Movement::EnemyMovement::EnemyMovement()
 {
     std::fill(m_Positions, &m_Positions[MAX_ENEMY], Vector2(0, 0));
+    std::fill(m_Size, &m_Size[MAX_ENEMY], Vector2(100, 100));
     std::fill(m_Rotations, &m_Rotations[MAX_ENEMY], 0.f);
     std::fill(m_Speeds, &m_Speeds[MAX_ENEMY], 50.f);
 }

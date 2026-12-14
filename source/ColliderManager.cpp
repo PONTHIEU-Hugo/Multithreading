@@ -1,7 +1,9 @@
 #include "ColliderManager.h"
 #include "ColliderManager.h"
 #include "Task.h"
+#include <iostream>
 
+#ifdef COLLIDERMANAGER
 ColliderManager* ColliderManager::s_pInstance = nullptr;
 
 ColliderManager::ColliderManager()
@@ -36,11 +38,17 @@ void ColliderManager::AddCollider(Collider* pCollider)
 	s_pInstance->m_Colliders.Push_Back(pCollider);
 
 }
-
-void ColliderManager::UpdateList()
+void ColliderManager::Update()
+{
+	UpdateColliders();
+	UpdateCollisions();
+}
+void ColliderManager::UpdateColliders()
 {
 	for (int i = 0 ; i < m_Colliders.Size(); i++)
 	{
+		m_Colliders.Get(i)->Update();
+
 		if (m_Colliders.Get(i)->IsAPojectile)
 		{
 			ProjectileCollider* projectileC = (ProjectileCollider*)m_Colliders.Get(i);
@@ -62,7 +70,7 @@ void ColliderManager::UpdateList()
 	}
 }
 
-void ColliderManager::UpdateColliders()
+void ColliderManager::UpdateCollisions()
 {
 	if (m_pScheduler == nullptr)
 		return;
@@ -73,7 +81,17 @@ void ColliderManager::UpdateColliders()
 		for (int j = i+1; j < m_Colliders.Size(); j++)
 		{
 			Collider* c2 = m_Colliders.Get(j);
-			if (CheckCollisionBoxes(c1->bbox, c2->bbox))
+
+			if (c1->type == ColliderType::ENNEMIES_ATTACK_BOX && c2->type == ColliderType::ENNEMIES_BOX)
+				continue;
+			else if (c1->type == ColliderType::ENNEMIES_BOX && c2->type == ColliderType::ENNEMIES_ATTACK_BOX)
+				continue;
+			else if (c1->type == ColliderType::PLAYER_ATTACK_BOX && c2->type == ColliderType::PLAYER_BOX)
+				continue;
+			else if (c1->type == ColliderType::PLAYER_BOX && c2->type == ColliderType::PLAYER_ATTACK_BOX)
+				continue;
+
+			if (CheckCollisionBoxes(c1->m_bbox, c2->m_bbox))
 			{
 				if (c1->IsAPojectile && c2->IsAPojectile)
 					continue;
@@ -90,6 +108,7 @@ void ColliderManager::ApplyColision(int c1,int c2)
 {
 	CharacterCollider* characterC = nullptr;
 	ProjectileCollider* projectileC = nullptr ;
+	
 	if (m_Colliders.Get(c1)->IsAPojectile)
 	{
 		 characterC = (CharacterCollider*)m_Colliders.Get(c2);
@@ -106,3 +125,4 @@ void ColliderManager::ApplyColision(int c1,int c2)
 	pTask->SetMethod([characterC, projectileC]() {characterC->m_HPfunction(projectileC->m_Damage); });
 	m_pScheduler->PushTask(pTask);
 }
+#endif

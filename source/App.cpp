@@ -13,11 +13,12 @@ App::App() : App("App", { 300, 400 }) {}
 App::App(std::string windowName, Vector2 windowSize)
 {
     m_pScheduler = new Scheduler();
+    m_pColliderManager = new ColliderManager(m_pScheduler);
 
     m_pRender = new Render(windowName, windowSize);
+    m_pPlayer = new Player();
     m_pEnemyManager = new EnemyManager();
-    m_pColliderManager = new ColliderManager(m_pScheduler);
-    m_pPlayer = new Player;
+
 
     ASSET_MANAGER->AddAsset(m_pPlayer->m_pAsset);
 
@@ -31,6 +32,7 @@ App::~App()
 {
     delete m_pRender;
     delete m_pEnemyManager;
+    delete m_pColliderManager;
     delete m_pScheduler;
 }
 
@@ -56,8 +58,10 @@ void App::Update()
     m_pPlayer->Update();
     m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
 
+    m_pColliderManager->Update();
     m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
     m_pScheduler->WaitForEnd();
+
 }
 
 void App::Draw()

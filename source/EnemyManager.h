@@ -11,6 +11,7 @@ struct Asset;
 class Render;
 class Scheduler;
 struct Player;
+class CharacterCollider;
 
 class EnemyManager
 {
@@ -28,17 +29,25 @@ private:
         size_t reloadStart = 0;
         size_t deadStart = 0;
     };
-
+    struct EnnemiHP
+    {
+        int hp = 20;
+        void LooseHp(int damage)
+        {
+            hp -= damage;
+        }
+    };
     static constexpr size_t UPDATE_CHUNK_SIZE = 64;
     static constexpr size_t CHUNK_COUNT = (MAX_ENEMY + UPDATE_CHUNK_SIZE - 1) / UPDATE_CHUNK_SIZE;
 
 private:
     Movement::EnemyMovement m_Movements;
     Attack::EnemyAttack m_Attacks;
+    EnnemiHP m_ennemiHP[MAX_ENEMY];
     Asset* m_pAssets[MAX_ENEMY];
     ChunkInfo m_ChunkInfo[CHUNK_COUNT];
     ENEMY_STATUS m_Status[MAX_ENEMY];
-    BoundingBox m_bboxs[MAX_ENEMY];
+    CharacterCollider* m_pEnnemiesColliders[MAX_ENEMY];
     
 public:
     EnemyManager();

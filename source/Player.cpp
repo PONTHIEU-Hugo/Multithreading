@@ -1,15 +1,17 @@
 #include "Player.h"
 #include "Assets.h"
-
+#include "ColliderManager.h"
 Player::Player()
 {
     m_pAsset = new Asset();
-    m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), BLUE, { 0,0 }, 0));
+    m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(m_Size, BLUE, { 0,0 }, 0));
     //m_pAsset->m_pShapes.push_back(new Geometry::Circle(25, BLUE, Vector2(0, -50), 0));
     m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 25), GRAY , { 100,0 }, 0));
     m_SpeAtk.m_Cooldown = 5.f;
-    m_pPlayerCollider =  new CharacterCollider(m_Position, { 100,100 }, ColliderType::PLAYER_BOX);
+
+    m_pPlayerCollider =  new CharacterCollider(m_Position, m_Size, ColliderType::PLAYER_BOX);
     m_pPlayerCollider->AddHPfunction([this](int damage ){LooseHp(damage);});
+    ColliderManager::AddCollider((Collider*)m_pPlayerCollider);
 }
 void  Player::Update()
 {

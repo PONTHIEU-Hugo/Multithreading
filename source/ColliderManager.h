@@ -20,8 +20,9 @@ public:
 	void AddScheduler(Scheduler* scheduler) { m_pScheduler = scheduler; }
 	static void Release();
 	static void AddCollider(Collider* pCollider);
-	void UpdateList();
+	void Update();
 	void UpdateColliders();
+	void UpdateCollisions();
 	void ApplyColision(int c1, int c2);
 };
 
