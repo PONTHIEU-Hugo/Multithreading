@@ -17,11 +17,12 @@ class Collider
 {
 	public:
 	BoundingBox bbox;
+	Vector2 size{};
 	ColliderType type = NONE;
 	bool IsAPojectile = false;
 public:
 	Collider() {};
-	virtual void Update(Vector2 pos, Vector2 size)
+	virtual void Update(Vector2 pos)
 	{
 		bbox.min = { pos.x + size.x / 2, pos.y + size.x / 2, 0 };
 		bbox.max = { pos.x + size.x / 2, pos.y + size.x / 2, 0 };
@@ -45,9 +46,9 @@ public:
 	bool m_IsDead = false;
 
 	CharacterCollider(Vector2 pos, Vector2 size, ColliderType t) : Collider(pos, size, t) {};
-	void AddHPfunction(std::function<void(int)>& HPFuncition)
+	void AddHPfunction(std::function<void(int)>& HPFunction)
 	{
-		m_HPfunction = HPFuncition;
+		m_HPfunction = HPFunction;
 	}
 };
 
@@ -55,15 +56,22 @@ class ProjectileCollider : public Collider
 {
 	std::function<void(int)> m_HPfunction;
 	float m_Timer = -1.f;
+	Vector2 m_direction = { 0,0 };
 	
 public:
 	float m_Damage = -1.f;
-
-	ProjectileCollider(Vector2 pos, Vector2 size, ColliderType t, float timer, float damage) : 
-		Collider(pos, size, t) {m_Timer = timer; m_Damage= damage;}
-	void Update(Vector2 pos, Vector2 size) override
+	ProjectileCollider(Vector2 pos, Vector2 size, ColliderType t, float timer):Collider(pos, size, t)
 	{
-		Collider::Update(pos, size);
+		m_Timer = timer;
+	}
+	ProjectileCollider(Vector2 pos, Vector2 size, Vector2 dir, ColliderType t, float timer, float damage) : 
+		Collider(pos, size, t) 
+	{
+		m_Timer = timer; m_Damage = damage; m_direction = dir;
+	}
+	void Update(Vector2 pos) override
+	{
+		Collider::Update(pos);
 		UpdateProjectile();
 	}
 	bool CheckProjectile(){return (m_Timer <= 0);}

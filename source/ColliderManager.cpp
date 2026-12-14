@@ -1,9 +1,26 @@
 #include "ColliderManager.h"
-
+#include "ColliderManager.h"
 #include "Task.h"
+
+ColliderManager* ColliderManager::s_pInstance = nullptr;
+
+ColliderManager::ColliderManager()
+{
+	if (s_pInstance == nullptr)
+		s_pInstance = this;
+}
+
+ColliderManager::ColliderManager(Scheduler* scheduler)
+{
+	m_pScheduler = scheduler;
+	if (s_pInstance == nullptr)
+		s_pInstance = this;
+}
+
 ColliderManager* ColliderManager::GetInstance()
 {
-	if (s_pInstance == nullptr) s_pInstance = new ColliderManager();
+	if (s_pInstance == nullptr) 
+		s_pInstance = new ColliderManager();
 	return s_pInstance;
 }
 void ColliderManager::Release()

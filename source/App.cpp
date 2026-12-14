@@ -7,6 +7,7 @@
 #include "Assets.h"
 #include "Render.h"
 #include "EnemyManager.h"
+#include "ColliderManager.h"
 
 App::App() : App("App", { 300, 400 }) {}
 
@@ -16,7 +17,7 @@ App::App(std::string windowName, Vector2 windowSize)
 
     m_pRender = new Render(windowName, windowSize);
     m_pEnemyManager = new EnemyManager();
-          
+    m_pColliderManager = new ColliderManager(m_pScheduler);
     m_pPlayer = new Player;
 
     ASSET_MANAGER->AddAsset(m_pPlayer->m_pAsset);

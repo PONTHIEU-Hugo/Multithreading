@@ -9,11 +9,13 @@
 class ColliderManager
 {
 private:
-	static ColliderManager* s_pInstance;
+	static ColliderManager* s_pInstance ;
 	AVector<Collider*> m_Colliders;
 	AVector<int> m_IndexToErase;
 	Scheduler* m_pScheduler = nullptr;
 public:
+	ColliderManager();
+	ColliderManager(Scheduler* scheduler);
 	static ColliderManager* GetInstance();
 	void AddScheduler(Scheduler* scheduler) { m_pScheduler = scheduler; }
 	static void Release();

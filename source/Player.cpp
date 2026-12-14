@@ -8,7 +8,8 @@ Player::Player()
     //m_pAsset->m_pShapes.push_back(new Geometry::Circle(25, BLUE, Vector2(0, -50), 0));
     m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 25), GRAY , { 100,0 }, 0));
     m_SpeAtk.m_Cooldown = 5.f;
-    m_PlayerCollider = Collider(m_Position, { 100,100 }, ColliderType::PLAYER_BOX);
+    m_pPlayerCollider =  new CharacterCollider(m_Position, { 100,100 }, ColliderType::PLAYER_BOX);
+    m_pPlayerCollider->AddHPfunction([this](int damage ){LooseHp(damage);});
 }
 void  Player::Update()
 {
@@ -51,4 +52,11 @@ void Player::UpdateDelayCD()
         m_delayCD -= DELTA_TIME;
 
     }
+}
+
+void Player::LooseHp(int damage)
+{
+    m_HP -= damage;
+    if (m_HP <= 0)
+        m_pPlayerCollider->m_IsDead = true;
 }
