@@ -30,8 +30,13 @@ namespace Attack
     {
         // TODO: Use AtomicVector
         int m_Damage[MAX_ENEMY];
+        float m_Radius[MAX_ENEMY];
         float m_Cooldown[MAX_ENEMY];
         float m_CurrentCooldown[MAX_ENEMY];
+
+        EnemyAttack();
+
+        void Swap(size_t a, size_t b);
     };
 }
 

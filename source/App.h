@@ -33,8 +33,6 @@ private:
     void Update();
     void Draw();
     void HandleInput();
-
-    float GetPlayerRotation();
 };
 
 #endif

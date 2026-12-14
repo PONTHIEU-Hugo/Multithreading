@@ -18,9 +18,11 @@ class Scheduler
 protected:
 	std::atomic<bool> m_Run;
 	std::queue<Task*> m_Tasks;
+	size_t m_Processing = 0;
 
 	std::mutex m_Mutex;
-	std::condition_variable m_Condition;
+	std::condition_variable m_ConditionPushPull;
+	std::condition_variable m_ConditionAllDone;
 
 	std::array<Worker, THREAD_NUMBER> m_Workers;
 
@@ -30,6 +32,9 @@ public:
 
 	Task* PullTask();
 	void PushTask(Task* pTask);
+	void TaskDone();
+
+	void WaitForEnd();
 
 private:
 	friend Worker;

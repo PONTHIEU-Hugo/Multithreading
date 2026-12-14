@@ -2,6 +2,7 @@
 #define ENEMY_MANAGER
 
 #include "framework.h"
+#include <cmath>
 #include <cstdint>
 #include "Movement.h"
 #include "Attack.h"
@@ -9,6 +10,7 @@
 struct Asset;
 class Render;
 class Scheduler;
+struct Player;
 
 class EnemyManager
 {
@@ -21,23 +23,50 @@ private:
         
         COUNT
     };
+    struct ChunkInfo{
+        size_t attackStart = 0;
+        size_t reloadStart = 0;
+        size_t deadStart = 0;
+    };
+
+    static constexpr size_t UPDATE_CHUNK_SIZE = 64;
+    static constexpr size_t CHUNK_COUNT = (MAX_ENEMY + UPDATE_CHUNK_SIZE - 1) / UPDATE_CHUNK_SIZE;
 
 private:
     Movement::EnemyMovement m_Movements;
     Attack::EnemyAttack m_Attacks;
     Asset* m_pAssets[MAX_ENEMY];
+    ChunkInfo m_ChunkInfo[CHUNK_COUNT];
     ENEMY_STATUS m_Status[MAX_ENEMY];
-    uint16_t m_Alive = 0;
     BoundingBox m_bboxs[MAX_ENEMY];
+    
 public:
     EnemyManager();
     ~EnemyManager();
 
-    void Update(Scheduler* pScheduler);
+    void Update(Scheduler* pScheduler, Player* pPlayer);
     void Draw(Render* pRender);
 
 private:
-    void UpdateEnemyGroup(Movement::EnemyMovement& rMovements, size_t beginPoint, size_t updateSize);
+    void UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player* pPlayer);
+    void SwapEnemies(size_t a, size_t b);
+
+    void UpdateStates(size_t beginPoint, size_t updateSize, Player* pPlayer);
+    void ReorderEnnemies(size_t beginPoint, size_t updateSize);
+
+    void UpdateMovings(size_t beginPoint, size_t updateSize, Player* pPlayer);
+    void UpdateMovings_sca(size_t beginPoint, size_t updateSize, Player* pPlayer);
+    void UpdateMovings_128(size_t beginPoint, size_t updateSize, Player* pPlayer);
+    void UpdateMovings_256(size_t beginPoint, size_t updateSize, Player* pPlayer);
+    void UpdateMovings_512(size_t beginPoint, size_t updateSize, Player* pPlayer);
+
+    void UpdateAttackings(size_t beginPoint, size_t updateSize, Player* pPlayer);
+
+    void UpdateReloadings(size_t beginPoint, size_t updateSize);
+    void UpdateReloadings_sca(size_t beginPoint, size_t updateSize);
+    void UpdateReloadings_128(size_t beginPoint, size_t updateSize);
+    void UpdateReloadings_256(size_t beginPoint, size_t updateSize);
+    void UpdateReloadings_512(size_t beginPoint, size_t updateSize);
 };
 
 #endif

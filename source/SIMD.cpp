@@ -5,13 +5,35 @@
 #include <intrin.h>
 #endif
 
-const uint8_t SIMD_Interface::SIMD_MASK = static_cast<uint8_t>(SIMD_Level::SCALAR);
+const uint8_t SIMD_Interface::SIMD_MASK = SIMD_Interface::InitSIMDMask();
+uint8_t SIMD_Interface::usedLevel = static_cast<uint8_t>(SIMD_Level::COUNT);
 
 bool SIMD_Interface::IsAvailable(SIMD_Level level)
 {
     if(level == SIMD_Level::SCALAR)
         return true;
     return (SIMD_MASK & static_cast<uint8_t>(level)) != 0;
+}
+
+SIMD_Level SIMD_Interface::GetBest()
+{
+    if(usedLevel != static_cast<uint8_t>(SIMD_Level::COUNT))
+        return static_cast<SIMD_Level>(usedLevel);
+
+    if((SIMD_MASK & static_cast<uint8_t>(SIMD_Level::MM512)) != 0)
+        return SIMD_Level::MM512;
+    if((SIMD_MASK & static_cast<uint8_t>(SIMD_Level::MM256)) != 0)
+        return SIMD_Level::MM256;
+    if((SIMD_MASK & static_cast<uint8_t>(SIMD_Level::MM128)) != 0)
+        return SIMD_Level::MM128;
+    return SIMD_Level::SCALAR;
+}
+
+void SIMD_Interface::SetLevel(SIMD_Level level)
+{ 
+    if(IsAvailable(level) == false) return;
+
+    usedLevel = static_cast<uint8_t>(level); 
 }
 
 uint8_t SIMD_Interface::InitSIMDMask()
@@ -64,11 +86,11 @@ uint8_t SIMD_Interface::InitSIMDMask()
 #elif defined(GNU_EXTENSIONS)
     __builtin_cpu_init();
     if(__builtin_cpu_supports("sse4.2"))
-        result |= ToBit(SIMD_Level::MM128);
+        result |= static_cast<uint8_t>(SIMD_Level::MM128);
     if(__builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma"))
-        result |= ToBit(SIMD_Level::MM256);
+        result |= static_cast<uint8_t>(SIMD_Level::MM256);
     if(__builtin_cpu_supports("avx512f"))
-        result |= ToBit(SIMD_Level::MM512);
+        result |= static_cast<uint8_t>(SIMD_Level::MM512);
 #endif
 
     return result;

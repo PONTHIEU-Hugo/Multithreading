@@ -11,13 +11,12 @@ class Worker
 {
 private:
 	std::jthread m_Thread;
-	std::atomic<bool> m_IsAwake;
 
 public:
 	Worker();
 	~Worker();
 
-	void WaitEnd() { if (m_Thread.joinable()) m_Thread.join(); }
+	void WaitEnd();
 
 private:
 	void Loop(std::stop_token stopToken, Scheduler* pScheduler);

@@ -1,5 +1,7 @@
 #include "Chrono.h"
-#ifdef CHRONO
+#include <sstream>
+#include <iomanip>
+#include <iostream>
 
 Chrono* Chrono::s_pInstance = nullptr;
 
@@ -38,8 +40,6 @@ void Chrono::Restart()
 void Chrono::Update()
 {
 	auto now = std::chrono::steady_clock::now();
-	m_DeltaTime = std::chrono::duration<float>(now - m_LastPoint).count();
+	m_DeltaTime = std::chrono::duration<double>(now - m_LastPoint).count();
 	m_LastPoint = now;
 }
-
-#endif

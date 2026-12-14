@@ -1,7 +1,6 @@
 #include "App.h"
 #ifdef APP
 
-#include <cmath>
 #include "Chrono.h"
 #include "Scheduler.h"
 #include "Assets.h"
@@ -32,6 +31,7 @@ App::~App()
 {
     delete m_pRender;
     delete m_pEnemyManager;
+    delete m_pScheduler;
 }
 
 void App::Run()
@@ -51,10 +51,13 @@ void App::Run()
 void App::Update()
 {
     HandleInput();
-    m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
+    m_pEnemyManager->Update(m_pScheduler, &m_Player);
 
     m_pPlayer->Update();
-    m_pPlayer->m_Rotation = GetPlayerRotation();
+    m_Player.m_Rotation = Movement::LookTo(m_Player.position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
+
+    m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
+    m_pScheduler->WaitForEnd();
 }
 
 void App::Draw()
@@ -81,14 +84,6 @@ void App::HandleInput()
         m_pPlayer->m_Position.x += m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
     if (IsKeyDown(KEY_SPACE))
         m_pPlayer->Attack();
-}
-
-float App::GetPlayerRotation()
-{
-    Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), m_Camera);
-    Vector2 dir = mouseWorld - m_pPlayer->m_Position;
-
-    return std::atan2f(dir.y, dir.x) * RAD2DEG;
 }
 
 #endif
