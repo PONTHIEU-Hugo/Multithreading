@@ -17,8 +17,8 @@ EnemyManager::EnemyManager()
 {
     // TODO: Create Enemies assets
     Asset* pAssetCAC = new Asset();
-    pAssetCAC->m_pShapes.push_back(new Geometry::Rectangle({20.f, 20.f}, RED, {0, 0}, 0));
-    pAssetCAC->m_pShapes.push_back(new Geometry::Rectangle({10.f, 20.f}, GRAY, {25, 0}, 45));
+    pAssetCAC->AddShape(new Geometry::Rectangle({20.f, 20.f}, RED, {0, 0}, 0));
+    pAssetCAC->AddShape(new Geometry::Rectangle({10.f, 20.f}, GRAY, {25, 0}, 45));
     ASSET_MANAGER->AddAsset(pAssetCAC);
 
     std::fill(m_pAssets, &m_pAssets[MAX_ENEMY], pAssetCAC);
@@ -31,11 +31,9 @@ EnemyManager::~EnemyManager()
 
 void EnemyManager::Update(Scheduler* pScheduler, Player* pPlayer)
 {
-    // TODO: Update Enemies
     size_t current = 0;
     while(current + UPDATE_CHUNK_SIZE < MAX_ENEMY)
     {
-        // TODO: Fix scheduler task adding
         size_t updateSize = UPDATE_CHUNK_SIZE;
 
         if(MULTITHREADING == 1)
@@ -56,27 +54,59 @@ void EnemyManager::Update(Scheduler* pScheduler, Player* pPlayer)
         pScheduler->WaitForEnd();
 }
 
-void EnemyManager::Draw(Render *pRender)
+void EnemyManager::Draw(Render *pRender, Scheduler* pScheduler)
 {
     if(pRender == nullptr)
     {
         std::cout << "No render for Enemy Manager drawing" << std::endl;
         return;
     }
+    Matrix* pMatrix = pRender->Allocate(m_pAssets[0], GetTotalAlive());
+
     size_t current = 0;
     while(current + UPDATE_CHUNK_SIZE < MAX_ENEMY)
     {
         ChunkInfo& rChunkInfo = m_ChunkInfo[current / UPDATE_CHUNK_SIZE];
-        pRender->Draw(&m_Movements.m_Positions[current], &m_Movements.m_Rotations[current], &m_pAssets[current], rChunkInfo.deadStart);
-        current += UPDATE_CHUNK_SIZE;
-    }
-    if(current == MAX_ENEMY) return;
+        size_t drawSize = rChunkInfo.deadStart;
 
-    ChunkInfo& rChunkInfo = m_ChunkInfo[current / UPDATE_CHUNK_SIZE];
-    pRender->Draw(&m_Movements.m_Positions[current], &m_Movements.m_Rotations[current], &m_pAssets[current], rChunkInfo.deadStart);
+        if(MULTITHREADING == 1)
+        {
+            Task* pTask = new Task();
+            pTask->SetMethod(
+                [this, current, drawSize, pMatrix]()
+                { this->DrawEnemyGroup(current, drawSize, pMatrix); }
+            );
+            pScheduler->PushTask(pTask);
+        }
+        else
+            DrawEnemyGroup(current, drawSize, pMatrix);
+        current += UPDATE_CHUNK_SIZE;
+        pMatrix = &pMatrix[drawSize];
+    }
+    if(current != MAX_ENEMY)
+    {
+        ChunkInfo& rChunkInfo = m_ChunkInfo[current / UPDATE_CHUNK_SIZE];
+        DrawEnemyGroup(current, rChunkInfo.deadStart, pMatrix);
+    }
+    if(MULTITHREADING == 1)
+            pScheduler->WaitForEnd();
 }
 
-void EnemyManager::UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player* pPlayer)
+size_t EnemyManager::GetTotalAlive()
+{
+    size_t total = 0;
+    for(size_t i = 0; i < CHUNK_COUNT; i++)
+        total += m_ChunkInfo[i].deadStart;
+    return total;
+}
+
+void EnemyManager::DrawEnemyGroup(size_t beginPoint, size_t drawSize, Matrix* pMatrix)
+{
+    for(size_t i = 0; i < drawSize; i++)
+        pMatrix[i] = Movement::CalculateMatrix(m_Movements.m_Positions[beginPoint + i], m_Movements.m_Rotations[beginPoint + i]);
+}
+
+void EnemyManager::UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player *pPlayer)
 {
     // Update State Machines
     ChunkInfo& rChunkInfo = m_ChunkInfo[beginPoint / UPDATE_CHUNK_SIZE];

@@ -1,16 +1,33 @@
 #ifndef ASSETS
 #define ASSETS
 
+#include "framework.h"
 #include <vector>
 #include <cstdint>
 #include "Shape.h"
 
+class Render;
+
 struct Asset
 {
+private:
     std::vector<Geometry::Shape*> m_pShapes;
+    Mesh m_Mesh = {};
+    std::vector<Matrix> m_Matrix;
+    size_t m_MatrixNumber = 0;
 
+public:
+    Asset() = default;
+    void Build();
+    void AddShape(Geometry::Shape* pShape);
+    void PopLast();
     ~Asset();
-    void Draw(Vector2& position, float& rotation) const;
+
+    Asset(const Asset&) = delete;
+    Asset& operator=(const Asset&) = delete;
+
+private:
+    friend Render;
 };
 
 using ID = uint8_t;
@@ -37,8 +54,9 @@ public:
     ID AddAsset(Asset* pAsset);
     ID CreateAsset();
     void DeleteAsset(ID assetID);
-};
 
+    Asset** GetAssets() { return m_pAsset; }
+};
 
 #define ASSET_MANAGER AssetManager::Get()
 #define RELEASE_ASSET_MANAGER AssetManager::Release()

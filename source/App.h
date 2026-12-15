@@ -23,7 +23,7 @@ private:
     Render* m_pRender = nullptr;
     EnemyManager* m_pEnemyManager;
     ColliderManager* m_pColliderManager = nullptr;
-    Camera2D m_Camera = {};
+    Camera2D* m_pCamera = {};
     Player* m_pPlayer = nullptr;
 
 public:

@@ -11,7 +11,6 @@ int main()
 
     App app("Musou", { 1280, 720 });
     app.Run();
-
-    RELEASE_ASSET_MANAGER;
+    
     return 0;
 }

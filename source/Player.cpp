@@ -4,9 +4,10 @@
 Player::Player()
 {
     m_pAsset = new Asset();
-    m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), BLUE, { 0,0 }, 0));
+    m_pAsset->AddShape(new Geometry::Rectangle(Vector2(100, 100), BLUE, { 0,0 }, 0));
     //m_pAsset->m_pShapes.push_back(new Geometry::Circle(25, BLUE, Vector2(0, -50), 0));
-    m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 25), GRAY , { 100,0 }, 0));
+    m_pAsset->AddShape(new Geometry::Rectangle(Vector2(100, 25), GRAY , { 100,0 }, 0));
+    ASSET_MANAGER->AddAsset(m_pAsset);
     m_SpeAtk.m_Cooldown = 5.f;
     m_pPlayerCollider =  new CharacterCollider(m_Position, { 100,100 }, ColliderType::PLAYER_BOX);
     m_pPlayerCollider->AddHPfunction([this](int damage ){LooseHp(damage);});
@@ -24,7 +25,7 @@ void Player::Attack()
     {
         m_Delay = true;
         m_Atk.ResetCD();
-        m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), RED,{100,0}, 0));
+        m_pAsset->AddShape(new Geometry::Rectangle(Vector2(100, 100), RED,{100,0}, 0));
     }
 
 }
@@ -45,7 +46,7 @@ void Player::UpdateDelayCD()
         m_delayCD = 0.5f;
         m_Delay = false;
 //        delete m_pAsset->m_pShapes.back();
-        m_pAsset->m_pShapes.pop_back();
+        m_pAsset->PopLast();
     }
     else if (m_Delay)
     {
