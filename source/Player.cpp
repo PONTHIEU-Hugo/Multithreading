@@ -1,6 +1,10 @@
 #include "Player.h"
 #include "Assets.h"
 #include "ColliderManager.h"
+#include "Projectile.h"
+#include "ProjectileManager.h"
+#include <cmath>
+
 Player::Player()
 {
     m_pAsset = new Asset();
@@ -26,11 +30,18 @@ void Player::Attack()
     {
         m_Delay = true;
         m_Atk.ResetCD();
-        m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 100), RED,{100,0}, 0));
+
+        float angle = m_Rotation * (3.14f / 180.f);
+
+        Vector2 projectilePose = m_Position ;
+        projectilePose.x += m_Size.x * std::cos(angle);
+        projectilePose.y += m_Size.x   * std::sin(angle);
+
+        Projectile* pProjectile = new Projectile(projectilePose,m_Size, Vector2(0, 0), 1.5f);
+        pProjectile->CreateCollider(ColliderType::PLAYER_ATTACK_BOX, 10);
+        ProjectileManager::AddProjectile(pProjectile);
     }
-
 }
-
 
 void Player::SpecialAttack()
 {
@@ -46,8 +57,6 @@ void Player::UpdateDelayCD()
     {
         m_delayCD = 0.5f;
         m_Delay = false;
-//        delete m_pAsset->m_pShapes.back();
-        m_pAsset->m_pShapes.pop_back();
     }
     else if (m_Delay)
     {

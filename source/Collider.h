@@ -31,7 +31,7 @@ public:
 		if (t == PLAYER_ATTACK_BOX || t == ENNEMIES_ATTACK_BOX)
 			IsAPojectile = true;
 	}
-	virtual void Update()
+	void Update()
 	{
 		m_bbox.min = { m_pos.x - m_size.x / 2, m_pos.y - m_size.x / 2, 0 };
 		m_bbox.max = { m_pos.x + m_size.x / 2, m_pos.y + m_size.x / 2, 0 };
@@ -56,18 +56,14 @@ public:
 
 class ProjectileCollider : public Collider
 {
-	bool m_TimerFinish = false;
 public:
+	bool m_TimerFinish = false;
 	float m_Damage = -1.f;
 
 	ProjectileCollider(Vector2& pos, Vector2& size, ColliderType t, float damage) : 
 		Collider(pos, size, t) 
 	{
 		m_Damage = damage;
-	}
-	void Update() override
-	{
-		Collider::Update();
 	}
 	bool CheckProjectile() { return m_TimerFinish; }
 };

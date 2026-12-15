@@ -18,7 +18,9 @@ struct Projectile
 
 	float m_Timer = -1.f;
 
-	Projectile(Vector2 pos, Vector2 Dir, ColliderType type, int damage, float timer);
+	Projectile(Vector2 pos, Vector2 size, Vector2 Dir, float timer);
+	void CreateDirection(Vector2 Dir);
+	void CreateCollider(ColliderType type, int damage);
 	void Update();
 	~Projectile() = default;
 };

@@ -29,7 +29,6 @@ EnemyManager::EnemyManager()
         m_pEnnemiesColliders[i] = new CharacterCollider(m_Movements.m_Positions[i], m_Movements.m_Size[i], ColliderType::ENNEMIES_BOX);
         auto* hpTarget = &m_ennemiHP[i];
         m_pEnnemiesColliders[i]->AddHPfunction([hpTarget](int damage) {hpTarget->LooseHp(damage);});
-        ColliderManager::AddCollider((Collider*)m_pEnnemiesColliders[i]);
     }
 
 }
@@ -106,15 +105,23 @@ void EnemyManager::SwapEnemies(size_t a, size_t b)
 
 void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pPlayer)
 {
+
+
     for(size_t i = beginPoint; i < beginPoint + updateSize; i++)
     {
+        std::cout << "enemi " << i << " life : " << m_ennemiHP[i].hp << std::endl;
         switch (m_Status[i])
         {
         case ENEMY_STATUS::DEAD:
         {
             if(random::GetRandomInt(0, 100) > 25)
                 break;
-                
+
+            m_Status[i] = ENEMY_STATUS::MOVE;
+            m_ennemiHP[i].hp = 20;
+            m_pEnnemiesColliders[i]->m_IsDead = false;
+            ColliderManager::AddCollider((Collider*)m_pEnnemiesColliders[i]);
+
             m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(50, 500), random::GetRandomFloat(50, 500));
             m_Movements.m_Size[i] = Vector2(random::GetRandomFloat(10, 100), random::GetRandomFloat(10, 100));
             break;
@@ -159,6 +166,7 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
             break;
         }
     }
+
 }
 
 void EnemyManager::ReorderEnnemies(size_t beginPoint, size_t updateSize)

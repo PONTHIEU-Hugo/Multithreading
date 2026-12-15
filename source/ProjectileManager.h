@@ -8,13 +8,13 @@ class Render;
 
 class ProjectileManager
 {
-	std::vector<Projectile> m_Projectiles;
+	std::vector<Projectile *> m_Projectiles;
 	static ProjectileManager* s_pInstance;
 public:
 	ProjectileManager();
 	static ProjectileManager* GetInstance();
 	static void Release();
-	static void AddCollider(Projectile pCollider);
+	static void AddProjectile(Projectile* pCollider);
 	void Update();
 	void Draw(Render* pRender);
 };

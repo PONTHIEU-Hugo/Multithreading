@@ -9,7 +9,7 @@ class Render;
 class EnemyManager;
 class Scheduler;
 class ColliderManager;
-
+class ProjectileManager;
 class App
 {
 private:
@@ -19,6 +19,7 @@ private:
     Render* m_pRender = nullptr;
     EnemyManager* m_pEnemyManager;
     ColliderManager* m_pColliderManager = nullptr;
+    ProjectileManager* m_pProjectileManager = nullptr;
     Camera2D m_Camera = {};
     Player* m_pPlayer = nullptr;
 

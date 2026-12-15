@@ -32,9 +32,11 @@ private:
     struct EnnemiHP
     {
         int hp = 20;
+        bool hit = false;
         void LooseHp(int damage)
         {
             hp -= damage;
+            hit = true;
         }
     };
     static constexpr size_t UPDATE_CHUNK_SIZE = 64;

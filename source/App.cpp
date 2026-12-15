@@ -7,6 +7,7 @@
 #include "Render.h"
 #include "EnemyManager.h"
 #include "ColliderManager.h"
+#include "ProjectileManager.h"
 
 App::App() : App("App", { 300, 400 }) {}
 
@@ -18,7 +19,7 @@ App::App(std::string windowName, Vector2 windowSize)
     m_pRender = new Render(windowName, windowSize);
     m_pPlayer = new Player();
     m_pEnemyManager = new EnemyManager();
-
+    m_pProjectileManager = new ProjectileManager();
 
     ASSET_MANAGER->AddAsset(m_pPlayer->m_pAsset);
 
@@ -57,7 +58,7 @@ void App::Update()
 
     m_pPlayer->Update();
     m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
-
+    m_pProjectileManager->Update();
     m_pColliderManager->Update();
     m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
     m_pScheduler->WaitForEnd();
@@ -71,7 +72,7 @@ void App::Draw()
 
     m_pEnemyManager->Draw(m_pRender);
     m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
-
+    m_pProjectileManager->Draw(m_pRender);
     EndMode2D();
     m_pRender->EndDraw();
 }

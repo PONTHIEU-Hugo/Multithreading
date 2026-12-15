@@ -26,31 +26,33 @@ void ProjectileManager::Release()
 		s_pInstance = nullptr;
 	}
 }
-void ProjectileManager::AddCollider(Projectile pCollider)
+void ProjectileManager::AddProjectile(Projectile* pCollider)
 {
 	s_pInstance->m_Projectiles.push_back(pCollider);
 }
 void ProjectileManager::Update()
 {
-	std::priority_queue<int> IndexToDelete;
+	std::priority_queue<int> indexToDelete;
 	for (int i = 0; i < m_Projectiles.size(); i++)
 	{
-		m_Projectiles[i].Update();
-		if (m_Projectiles[i].m_Timer <= 0)
-			IndexToDelete.push(i);
+		m_Projectiles[i]->Update();
+		if (m_Projectiles[i]->m_Timer <= 0)
+			indexToDelete.push(i);
 	}
-	while (!IndexToDelete.empty())
+	while (!indexToDelete.empty())
 	{
-		m_Projectiles.erase(m_Projectiles.begin() + IndexToDelete.top());
-		IndexToDelete.pop();
+		m_Projectiles[indexToDelete.top()]->m_pProjectileCollider->m_TimerFinish = true;
+		delete m_Projectiles[indexToDelete.top()];
+		m_Projectiles.erase(m_Projectiles.begin() + indexToDelete.top());
+		indexToDelete.pop();
 	}
 }
 void ProjectileManager::Draw(Render* pRender)
 {
 	float nullRot = 0;
-	for (Projectile& p : m_Projectiles)
+	for (Projectile* p : m_Projectiles)
 	{	
-		pRender->Draw(p.m_Position, nullRot, p.m_pAsset);
+		pRender->Draw(p->m_Position, nullRot, p->m_pAsset);
 	}
 }
 #endif
