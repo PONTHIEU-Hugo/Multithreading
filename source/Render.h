@@ -7,12 +7,13 @@
 
 struct Asset;
 
-constexpr Vector2 DEFAULT_WINDOW_SIZE = {1920, 1080};
 
 class Render
 {
 private:
+    static constexpr Vector2 DEFAULT_WINDOW_SIZE = {1920, 1080};
     static constexpr const char* SHADER_FOLDER = "shaders/";
+    static constexpr size_t CHUNK_SIZE = 4096;
 
 private:
     bool m_IsDrawing = false;
@@ -33,9 +34,12 @@ public:
     void BeginDraw();
     void EndDraw();
 
-    Matrix* Allocate(Asset* pAsset, size_t count);
+    Vector3* Allocate(Asset* pAsset, size_t count);
 
     Camera2D* GetCamera() { return &m_Camera; }
+
+private:
+    void DrawMesh(const Asset* pAsset, const Shader& shader);
 };
 
 #endif

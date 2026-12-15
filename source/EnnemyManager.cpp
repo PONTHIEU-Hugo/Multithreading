@@ -61,7 +61,7 @@ void EnemyManager::Draw(Render *pRender, Scheduler* pScheduler)
         std::cout << "No render for Enemy Manager drawing" << std::endl;
         return;
     }
-    Matrix* pMatrix = pRender->Allocate(m_pAssets[0], GetTotalAlive());
+    Vector3* pTransforms = pRender->Allocate(m_pAssets[0], GetTotalAlive());
 
     size_t current = 0;
     while(current + UPDATE_CHUNK_SIZE < MAX_ENEMY)
@@ -73,20 +73,20 @@ void EnemyManager::Draw(Render *pRender, Scheduler* pScheduler)
         {
             Task* pTask = new Task();
             pTask->SetMethod(
-                [this, current, drawSize, pMatrix]()
-                { this->DrawEnemyGroup(current, drawSize, pMatrix); }
+                [this, current, drawSize, pTransforms]()
+                { this->DrawEnemyGroup(current, drawSize, pTransforms); }
             );
             pScheduler->PushTask(pTask);
         }
         else
-            DrawEnemyGroup(current, drawSize, pMatrix);
+            DrawEnemyGroup(current, drawSize, pTransforms);
         current += UPDATE_CHUNK_SIZE;
-        pMatrix = &pMatrix[drawSize];
+        pTransforms = &pTransforms[drawSize];
     }
     if(current != MAX_ENEMY)
     {
         ChunkInfo& rChunkInfo = m_ChunkInfo[current / UPDATE_CHUNK_SIZE];
-        DrawEnemyGroup(current, rChunkInfo.deadStart, pMatrix);
+        DrawEnemyGroup(current, rChunkInfo.deadStart, pTransforms);
     }
     if(MULTITHREADING == 1)
             pScheduler->WaitForEnd();
@@ -100,10 +100,10 @@ size_t EnemyManager::GetTotalAlive()
     return total;
 }
 
-void EnemyManager::DrawEnemyGroup(size_t beginPoint, size_t drawSize, Matrix* pMatrix)
+void EnemyManager::DrawEnemyGroup(size_t beginPoint, size_t drawSize, Vector3* pTransforms)
 {
     for(size_t i = 0; i < drawSize; i++)
-        pMatrix[i] = Movement::CalculateMatrix(m_Movements.m_Positions[beginPoint + i], m_Movements.m_Rotations[beginPoint + i]);
+        pTransforms[i] = { m_Movements.m_Positions[beginPoint + i].x, m_Movements.m_Positions[beginPoint + i].y, m_Movements.m_Rotations[beginPoint + i] * DEG2RAD };
 }
 
 void EnemyManager::UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player *pPlayer)

@@ -50,7 +50,7 @@ public:
 private:
     size_t GetTotalAlive();
 
-    void DrawEnemyGroup(size_t beginPoint, size_t drawSize, Matrix* pMatrix);
+    void DrawEnemyGroup(size_t beginPoint, size_t drawSize, Vector3* pTransforms);
 
     void UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player* pPlayer);
     void SwapEnemies(size_t a, size_t b);

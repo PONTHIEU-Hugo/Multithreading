@@ -5,6 +5,9 @@
 #include <cmath>
 #include "Assets.h"
 
+// For Draw Mesh Instanced
+#include <rlgl.h>
+
 Render::Render(std::string windowName) : Render(windowName, DEFAULT_WINDOW_SIZE) {}
 
 Render::Render(std::string windowName, Vector2 windowSize)
@@ -47,15 +50,8 @@ void Render::Draw(Vector2& rPos, float& rRot, Asset* pAsset)
     }
     if(m_IsDrawing == false)
         BeginDraw();
-    float rad = rRot * DEG2RAD;
-    float cosi = std::cos(rad);
-    float sinu = std::sin(rad);
-    Allocate(pAsset, 1)[0] = Matrix{
-        cosi,   -sinu,  0.f,  rPos.x,
-        sinu,   cosi,   0.f,  rPos.y,
-        0.f,    0.f,    1.f,  0.f,
-        0.f,    0.f,    0.f,  1.f
-    };
+
+    Allocate(pAsset, 1)[0] = { rPos.x, rPos.y, rRot * DEG2RAD };
 }
 
 void Render::BeginDraw()
@@ -67,7 +63,7 @@ void Render::BeginDraw()
     Asset* pAsset = pAssets->GetAsset(i);
     while(pAsset != nullptr)
     {
-        pAsset->m_MatrixNumber = 0;
+        pAsset->m_TransformNumber = 0;
         i++;
         pAsset = pAssets->GetAsset(i);
     }
@@ -87,8 +83,8 @@ void Render::EndDraw()
     Asset* pAsset = pAssets->GetAsset(i);
     while(pAsset != nullptr)
     {
-        if(pAsset->m_MatrixNumber > 0)
-            DrawMeshInstanced(pAsset->m_Mesh, m_Material, pAsset->m_Matrix.data(), static_cast<int>(pAsset->m_MatrixNumber));
+        if(pAsset->m_TransformNumber > 0)
+            DrawMesh(pAsset, m_Shader);
         i++;
         pAsset = pAssets->GetAsset(i);
     }
@@ -98,14 +94,67 @@ void Render::EndDraw()
     m_IsDrawing = false;
 }
 
-Matrix* Render::Allocate(Asset *pAsset, size_t count)
+Vector3* Render::Allocate(Asset *pAsset, size_t count)
 {
-    size_t total = pAsset->m_MatrixNumber + count;
-    if(pAsset->m_Matrix.size() < total)
-        pAsset->m_Matrix.resize(total);
-    pAsset->m_MatrixNumber = total;
+    size_t total = pAsset->m_TransformNumber + count;
 
-    return pAsset->m_Matrix.data() + (total - count);
+    bool recreate = false;
+    size_t newSize = total;
+    if(pAsset->m_Transforms.size() < total)
+    {
+        newSize = pAsset->m_TransformNumber + CHUNK_SIZE * (count / CHUNK_SIZE + 1);
+        pAsset->m_Transforms.resize(newSize);
+        recreate = true;
+    }
+    if(pAsset->m_VboId == 0)
+        recreate = true;
+
+    const int transformLoc = m_Shader.locs[SHADER_LOC_MATRIX_MODEL];
+    if(newSize <= 0 || pAsset->m_Mesh.vaoId == 0 || transformLoc < 0)
+        recreate = false;
+
+    if(recreate == true)
+    {
+        rlEnableVertexArray(pAsset->m_Mesh.vaoId);
+        rlUnloadVertexBuffer(pAsset->m_VboId);
+        pAsset->m_VboId = rlLoadVertexBuffer(pAsset->m_Transforms.data(), static_cast<int>(pAsset->m_Transforms.size() * sizeof(float3)), true);
+            
+        const unsigned int loc = static_cast<unsigned int>(transformLoc);
+        rlEnableVertexAttribute(loc);
+        rlSetVertexAttribute(loc, 3, RL_FLOAT, false, sizeof(Vector3), 0);
+        rlSetVertexAttributeDivisor(loc, 1);
+
+        rlDisableVertexArray();
+        rlDisableVertexBuffer();
+    }
+    pAsset->m_TransformNumber = total;
+
+    return pAsset->m_Transforms.data() + (total - count);
+}
+
+// Draw multiple mesh instances with material and different transforms
+void Render::DrawMesh(const Asset* pAsset, const Shader& shader)
+{
+    const int transformLoc = shader.locs[SHADER_LOC_MATRIX_MODEL];
+    if(pAsset->m_TransformNumber <= 0 || pAsset->m_Mesh.vaoId == 0 || transformLoc < 0)
+        return;
+
+    rlEnableShader(shader.id);
+
+    // MVP = transform (push/pop) * modelview (caméra 2D) * projection
+    const Matrix matModelView = MatrixMultiply(rlGetMatrixTransform(), rlGetMatrixModelview());
+    const Matrix mvp = MatrixMultiply(matModelView, rlGetMatrixProjection());
+    rlSetUniformMatrix(shader.locs[SHADER_LOC_MATRIX_MVP], mvp);
+
+    rlEnableVertexArray(pAsset->m_Mesh.vaoId);
+
+    rlUpdateVertexBuffer(pAsset->m_VboId, pAsset->m_Transforms.data(), static_cast<int>(pAsset->m_TransformNumber * sizeof(float3)), 0);
+    
+    // Dessin instancié (mesh sans indices)
+    rlDrawVertexArrayInstanced(0, pAsset->m_Mesh.vertexCount, pAsset->m_TransformNumber);
+
+    rlDisableVertexArray();
+    rlDisableShader();
 }
 
 #endif

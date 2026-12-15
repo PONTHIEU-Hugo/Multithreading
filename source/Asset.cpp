@@ -6,6 +6,12 @@
 
 void Asset::Build()
 {
+    if(m_VboId != 0)
+    {
+        rlUnloadVertexBuffer(m_VboId);
+        m_VboId = 0;
+    }
+
     if(m_Mesh.vaoId > 0)
     {
         UnloadMesh(m_Mesh);
@@ -44,6 +50,12 @@ void Asset::AddShape(Geometry::Shape *pShape)
 
 void Asset::PopLast()
 {
+    if(m_VboId != 0)
+    {
+        rlUnloadVertexBuffer(m_VboId);
+        m_VboId = 0;
+    }
+
     if(m_Mesh.vaoId > 0)
     {
         UnloadMesh(m_Mesh);
@@ -80,6 +92,8 @@ Asset::~Asset()
 {
     if(m_Mesh.vaoId > 0)
         UnloadMesh(m_Mesh);
+
+    rlUnloadVertexBuffer(m_VboId);
 
     for(size_t i = 0; i < m_pShapes.size(); i++)
         delete m_pShapes[i];

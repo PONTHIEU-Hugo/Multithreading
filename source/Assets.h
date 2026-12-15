@@ -13,8 +13,10 @@ struct Asset
 private:
     std::vector<Geometry::Shape*> m_pShapes;
     Mesh m_Mesh = {};
-    std::vector<Matrix> m_Matrix;
-    size_t m_MatrixNumber = 0;
+    std::vector<Vector3> m_Transforms;
+    size_t m_TransformNumber = 0;
+
+    uint32_t m_VboId = 0;
 
 public:
     Asset() = default;

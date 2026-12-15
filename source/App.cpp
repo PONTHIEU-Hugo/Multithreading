@@ -51,7 +51,7 @@ void App::Run()
 
 void App::Update()
 {
-    
+    m_BM.Start();
     HandleInput();
 
     // m_BM.Start();
@@ -63,19 +63,22 @@ void App::Update()
 
     m_pCamera->target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
     m_pScheduler->WaitForEnd();
+    m_BM.Stop();
 }
 
 void App::Draw()
 {
+    // m_BM.Start();
     m_pRender->BeginDraw();
 
-    m_BM.Start();
+    // m_BM.Start();
     m_pEnemyManager->Draw(m_pRender, m_pScheduler);
-    m_BM.Stop();
+    // m_BM.Stop();
 
     m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
 
     m_pRender->EndDraw();
+    // m_BM.Stop();
 }
 
 void App::HandleInput()
