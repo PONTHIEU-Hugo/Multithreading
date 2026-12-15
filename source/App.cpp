@@ -54,7 +54,6 @@ void App::Run()
 
 void App::Update()
 {
-    
     HandleInput();
 
     // m_BM.Start();
@@ -67,7 +66,6 @@ void App::Update()
     m_pColliderManager->Update();
     m_pCamera->target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
     m_pScheduler->WaitForEnd();
-
 }
 
 void App::Draw()

@@ -141,11 +141,8 @@ void EnemyManager::SwapEnemies(size_t a, size_t b)
 
 void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pPlayer)
 {
-
-
     for(size_t i = beginPoint; i < beginPoint + updateSize; i++)
     {
-        std::cout << "enemi " << i << " life : " << m_ennemiHP[i].hp << std::endl;
         switch (m_Status[i])
         {
         case ENEMY_STATUS::DEAD:
@@ -202,7 +199,6 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
             break;
         }
     }
-
 }
 
 void EnemyManager::ReorderEnnemies(size_t beginPoint, size_t updateSize)
