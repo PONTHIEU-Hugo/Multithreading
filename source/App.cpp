@@ -1,11 +1,13 @@
 #include "App.h"
 #ifdef APP
 
+#include <iostream>
 #include "Chrono.h"
 #include "Scheduler.h"
 #include "Assets.h"
 #include "Render.h"
 #include "EnemyManager.h"
+#include "Player.h"
 #include "ColliderManager.h"
 #include "ProjectileManager.h"
 
@@ -21,12 +23,11 @@ App::App(std::string windowName, Vector2 windowSize)
     m_pEnemyManager = new EnemyManager();
     m_pProjectileManager = new ProjectileManager();
 
-    ASSET_MANAGER->AddAsset(m_pPlayer->m_pAsset);
-
-    m_Camera.target = { m_pPlayer->m_Position.x + 20.0f, m_pPlayer->m_Position.y + 20.0f };
-    m_Camera.offset = { GetRenderWidth() / 2.0f, GetRenderHeight() / 2.0f };
-    m_Camera.rotation = 0.0f;
-    m_Camera.zoom = 1.0f;
+    m_pCamera = m_pRender->GetCamera();
+    m_pCamera->target = { m_pPlayer->m_Position.x + 20.0f, m_pPlayer->m_Position.y + 20.0f };
+    m_pCamera->offset = { GetRenderWidth() / 2.0f, GetRenderHeight() / 2.0f };
+    m_pCamera->rotation = 0.0f;
+    m_pCamera->zoom = 1.0f;
 }
 
 App::~App()
@@ -53,14 +54,18 @@ void App::Run()
 
 void App::Update()
 {
+    
     HandleInput();
+
+    // m_BM.Start();
     m_pEnemyManager->Update(m_pScheduler, m_pPlayer);
+    // m_BM.Stop();
 
     m_pPlayer->Update();
-    m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), m_Camera));
+    m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), *m_pCamera));
     m_pProjectileManager->Update();
     m_pColliderManager->Update();
-    m_Camera.target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
+    m_pCamera->target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
     m_pScheduler->WaitForEnd();
 
 }
@@ -68,12 +73,13 @@ void App::Update()
 void App::Draw()
 {
     m_pRender->BeginDraw();
-    BeginMode2D(m_Camera);
 
-    m_pEnemyManager->Draw(m_pRender);
+    m_BM.Start();
+    m_pEnemyManager->Draw(m_pRender, m_pScheduler);
+    m_BM.Stop();
+
     m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
-    m_pProjectileManager->Draw(m_pRender);
-    EndMode2D();
+        m_pProjectileManager->Draw(m_pRender);
     m_pRender->EndDraw();
 }
 

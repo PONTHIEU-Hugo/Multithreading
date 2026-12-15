@@ -8,9 +8,10 @@
 Player::Player()
 {
     m_pAsset = new Asset();
-    m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(m_Size, BLUE, { 0,0 }, 0));
+    m_pAsset->AddShape(new Geometry::Rectangle(m_Size, BLUE, { 0,0 }, 0));
     //m_pAsset->m_pShapes.push_back(new Geometry::Circle(25, BLUE, Vector2(0, -50), 0));
-    m_pAsset->m_pShapes.push_back(new Geometry::Rectangle(Vector2(100, 25), GRAY , { 100,0 }, 0));
+    m_pAsset->AddShape(new Geometry::Rectangle(Vector2(100, 25), GRAY , { 100,0 }, 0));
+    ASSET_MANAGER->AddAsset(m_pAsset);
     m_SpeAtk.m_Cooldown = 5.f;
 
     m_pPlayerCollider =  new CharacterCollider(m_Position, m_Size, ColliderType::PLAYER_BOX);

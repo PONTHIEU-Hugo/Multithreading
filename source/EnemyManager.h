@@ -39,7 +39,7 @@ private:
             hit = true;
         }
     };
-    static constexpr size_t UPDATE_CHUNK_SIZE = 64;
+    static constexpr size_t UPDATE_CHUNK_SIZE = 1024;
     static constexpr size_t CHUNK_COUNT = (MAX_ENEMY + UPDATE_CHUNK_SIZE - 1) / UPDATE_CHUNK_SIZE;
 
 private:
@@ -56,9 +56,13 @@ public:
     ~EnemyManager();
 
     void Update(Scheduler* pScheduler, Player* pPlayer);
-    void Draw(Render* pRender);
+    void Draw(Render* pRender, Scheduler* pScheduler);
 
 private:
+    size_t GetTotalAlive();
+
+    void DrawEnemyGroup(size_t beginPoint, size_t drawSize, Matrix* pMatrix);
+
     void UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player* pPlayer);
     void SwapEnemies(size_t a, size_t b);
 

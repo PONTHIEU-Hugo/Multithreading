@@ -2,24 +2,87 @@
 #ifdef ASSETS
 
 #include <rlgl.h>
+#include <cstring>
+
+void Asset::Build()
+{
+    if(m_Mesh.vaoId > 0)
+    {
+        UnloadMesh(m_Mesh);
+        m_Mesh = {};
+    }
+
+    AVector<Geometry::Vertex> triangles;
+    m_Mesh.triangleCount = 0;
+    for(size_t i = 0; i < m_pShapes.size(); i++)
+        m_Mesh.triangleCount += m_pShapes[i]->PushTriangles(triangles);
+        
+    m_Mesh.vertexCount = m_Mesh.triangleCount * 3;
+    m_Mesh.vertices = (float*)MemAlloc(m_Mesh.vertexCount * sizeof(Vector3));
+    m_Mesh.colors = (unsigned char*)MemAlloc(m_Mesh.vertexCount * sizeof(Color));
+
+    Geometry::Vertex* pVertices = triangles.Data();
+    for(size_t i = 0; i < triangles.Size(); i++)
+    {
+        m_Mesh.vertices[i * 3] = pVertices[i].pos.x;
+        m_Mesh.vertices[i * 3 + 1] = pVertices[i].pos.y;
+        m_Mesh.vertices[i * 3 + 2] = 0;
+        
+        m_Mesh.colors[i * 4] = pVertices[i].col.r;
+        m_Mesh.colors[i * 4 + 1] = pVertices[i].col.g;
+        m_Mesh.colors[i * 4 + 2] = pVertices[i].col.b;
+        m_Mesh.colors[i * 4 + 3] = pVertices[i].col.a;
+    }
+    UploadMesh(&m_Mesh, false);
+}
+
+void Asset::AddShape(Geometry::Shape *pShape)
+{
+    m_pShapes.push_back(pShape);
+    Build();
+}
+
+void Asset::PopLast()
+{
+    if(m_Mesh.vaoId > 0)
+    {
+        UnloadMesh(m_Mesh);
+        m_Mesh = {};
+    }
+
+    m_pShapes.pop_back();
+    AVector<Geometry::Vertex> triangles;
+    m_Mesh.triangleCount = 0;
+    for(size_t i = 0; i < m_pShapes.size(); i++)
+        m_Mesh.triangleCount += m_pShapes[i]->PushTriangles(triangles);
+        
+    m_Mesh.vertexCount = m_Mesh.triangleCount * 3;
+    m_Mesh.vertices = (float*)MemAlloc(m_Mesh.vertexCount * sizeof(Vector3));
+    m_Mesh.colors = (unsigned char*)MemAlloc(m_Mesh.vertexCount * sizeof(Color));
+
+    Geometry::Vertex* pVertices = triangles.Data();
+    for(size_t i = 0; i < triangles.Size(); i++)
+    {
+        m_Mesh.vertices[i * 3] = pVertices[i].pos.x;
+        m_Mesh.vertices[i * 3 + 1] = pVertices[i].pos.y;
+        m_Mesh.vertices[i * 3 + 2] = 0;
+        
+        m_Mesh.colors[i * 4] = pVertices[i].col.r;
+        m_Mesh.colors[i * 4 + 1] = pVertices[i].col.g;
+        m_Mesh.colors[i * 4 + 2] = pVertices[i].col.b;
+        m_Mesh.colors[i * 4 + 3] = pVertices[i].col.a;
+    }
+    UploadMesh(&m_Mesh, false);
+}
 
 // ASSET STRUCT
 Asset::~Asset()
 {
+    if(m_Mesh.vaoId > 0)
+        UnloadMesh(m_Mesh);
+
     for(size_t i = 0; i < m_pShapes.size(); i++)
         delete m_pShapes[i];
-}
-
-void Asset::Draw(Vector2& position, float& rotation) const
-{
-    rlPushMatrix();
-    rlTranslatef(position.x, position.y, 0.f);
-    rlRotatef(rotation, 0.f, 0.f, 1.f);
-
-    for(Geometry::Shape* pShape : m_pShapes)
-        pShape->Draw();
-    
-    rlPopMatrix();
 }
 
 // ASSET MANAGER
@@ -43,6 +106,7 @@ void AssetManager::Release()
 {
     if(pInstance != nullptr)
         delete pInstance;
+    pInstance = nullptr;
 }
 
 Asset * AssetManager::GetAsset(ID assetID) { return assetID >= m_AssetNumber ? nullptr : m_pAsset[assetID]; }
@@ -67,6 +131,7 @@ void AssetManager::DeleteAsset(ID assetID)
 {
     if(assetID >= m_AssetNumber) return;
     delete m_pAsset[assetID];
+    m_pAsset[assetID] = nullptr;
 }
 
 #endif
