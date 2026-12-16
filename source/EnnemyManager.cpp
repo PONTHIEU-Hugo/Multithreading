@@ -13,6 +13,8 @@
 #include "Assets.h"
 #include "Player.h"
 #include "ColliderManager.h"
+#include "ProjectileManager.h"
+#include "Projectile.h"
 
 EnemyManager::EnemyManager()
 {
@@ -21,6 +23,10 @@ EnemyManager::EnemyManager()
     pAssetCAC->AddShape(new Geometry::Rectangle({20.f, 20.f}, RED, {0, 0}, 0));
     pAssetCAC->AddShape(new Geometry::Rectangle({10.f, 20.f}, GRAY, {25, 0}, 45));
     ASSET_MANAGER->AddAsset(pAssetCAC);
+
+    m_pEnnemiAsset = new Asset();
+    m_pEnnemiAsset->AddShape(new Geometry::Rectangle({ 20.f, 20.f }, BLACK, { 0, 0 }, 0));
+    ASSET_MANAGER->AddAsset(m_pEnnemiAsset);
 
     std::fill(m_pAssets, &m_pAssets[MAX_ENEMY], pAssetCAC);
     std::fill(m_Status, &m_Status[MAX_ENEMY], ENEMY_STATUS::DEAD);
@@ -155,13 +161,13 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
             m_pEnnemiesColliders[i]->m_IsDead = false;
             ColliderManager::AddCharacterCollider(m_pEnnemiesColliders[i]);
 
-           m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(-500, 500), random::GetRandomFloat(-500, 500));
+            m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(-500, 500), random::GetRandomFloat(-500, 500));
             m_Movements.m_Size[i] = Vector2(random::GetRandomFloat(10, 100), random::GetRandomFloat(10, 100));
             break;
         }
         case ENEMY_STATUS::MOVE:
         {
-            if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) <= m_Attacks.m_Radius[i])
+            if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) <= m_Attacks.m_Radius[i] && m_Attacks.m_CurrentCooldown[i] <= 0)
                 m_Status[i] = ENEMY_STATUS::ATTACKING;
             if (m_ennemiHP[i].hp <= 0)
             {
@@ -172,9 +178,15 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
         }
         case ENEMY_STATUS::ATTACKING:
         {
+            Projectile* pProjectile = new Projectile(m_Movements.m_Positions[i], Vector2(50, 50), m_pEnnemiAsset, Vector2(0, 0), 15.f);
+            pProjectile->CreateCollider(ColliderType::ENNEMIES_ATTACK_BOX, 10);
+            pProjectile->CreateDirection(pPlayer->m_Position);
+            ProjectileManager::AddProjectile(pProjectile);
+            m_Attacks.m_CurrentCooldown[i] = m_Attacks.m_Cooldown[i];
+
             if(Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) > m_Attacks.m_Radius[i])
                 m_Status[i] = ENEMY_STATUS::MOVE;
-            else if(m_Attacks.m_CurrentCooldown[i] < m_Attacks.m_Cooldown[i])
+            else if(m_Attacks.m_CurrentCooldown[i] > 0)
                 m_Status[i] = ENEMY_STATUS::RELOAD;
             if (m_ennemiHP[i].hp <= 0)
             {
@@ -185,7 +197,9 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
         }
         case ENEMY_STATUS::RELOAD:
         {
-            if(m_Attacks.m_CurrentCooldown[i] >= m_Attacks.m_Cooldown[i])
+            if (Vector2Distance(m_Movements.m_Positions[i], pPlayer->m_Position) > m_Attacks.m_Radius[i])
+                m_Status[i] = ENEMY_STATUS::MOVE;
+            if(m_Attacks.m_CurrentCooldown[i] <= 0)
                 m_Status[i] = ENEMY_STATUS::ATTACKING;
             if (m_ennemiHP[i].hp <= 0)
             {
@@ -417,7 +431,7 @@ void EnemyManager::UpdateReloadings_sca(size_t beginPoint, size_t updateSize)
 {
     float dt = DELTA_TIME_F;
     for(size_t i = beginPoint; i < beginPoint + updateSize; i++)
-        m_Attacks.m_CurrentCooldown[i] += dt;
+        m_Attacks.m_CurrentCooldown[i] -= dt;
 }
 void EnemyManager::UpdateReloadings_128(size_t beginPoint, size_t updateSize)
 {
@@ -431,7 +445,7 @@ void EnemyManager::UpdateReloadings_128(size_t beginPoint, size_t updateSize)
         _mm_storeu_ps(&m_Attacks.m_CurrentCooldown[i], _mm_add_ps(_mm_loadu_ps(&m_Attacks.m_CurrentCooldown[i]), _mm_set1_ps(dt)));
     
     for(size_t i = beginPoint + simdEnd; i < beginPoint + updateSize; i++)
-        m_Attacks.m_CurrentCooldown[i] += dt;
+        m_Attacks.m_CurrentCooldown[i] -= dt;
 }
 SIMD_TARGET_AVX2
 void EnemyManager::UpdateReloadings_256(size_t beginPoint, size_t updateSize)
@@ -446,7 +460,7 @@ void EnemyManager::UpdateReloadings_256(size_t beginPoint, size_t updateSize)
         _mm256_storeu_ps(&m_Attacks.m_CurrentCooldown[i], _mm256_add_ps(_mm256_loadu_ps(&m_Attacks.m_CurrentCooldown[i]), _mm256_set1_ps(dt)));
     
     for(size_t i = beginPoint + simdEnd; i < beginPoint + updateSize; i++)
-        m_Attacks.m_CurrentCooldown[i] += dt;
+        m_Attacks.m_CurrentCooldown[i] -= dt;
 }
 SIMD_TARGET_AVX512
 void EnemyManager::UpdateReloadings_512(size_t beginPoint, size_t updateSize)
@@ -461,7 +475,7 @@ void EnemyManager::UpdateReloadings_512(size_t beginPoint, size_t updateSize)
         _mm512_storeu_ps(&m_Attacks.m_CurrentCooldown[i], _mm512_add_ps(_mm512_loadu_ps(&m_Attacks.m_CurrentCooldown[i]), _mm512_set1_ps(dt)));
     
     for(size_t i = beginPoint + simdEnd; i < beginPoint + updateSize; i++)
-        m_Attacks.m_CurrentCooldown[i] += dt;
+        m_Attacks.m_CurrentCooldown[i] -= dt;
 }
 
 #endif
