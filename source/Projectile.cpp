@@ -13,6 +13,8 @@ Projectile::Projectile(Vector2 pos, Vector2 size, Vector2 Dir, float timer)
 
 	m_pAsset = new Asset();
 	m_pAsset->AddShape(new Geometry::Rectangle(m_Size, RED,Vector2(0,0), 0));
+	ASSET_MANAGER->AddAsset(m_pAsset);
+
 }
 
 void Projectile::CreateDirection(Vector2 Dir)
