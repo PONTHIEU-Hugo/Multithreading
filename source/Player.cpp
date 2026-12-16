@@ -17,6 +17,12 @@ Player::Player()
     m_pPlayerCollider =  new CharacterCollider(m_Position, m_Size, ColliderType::PLAYER_BOX);
     m_pPlayerCollider->AddHPfunction([this](int damage ){LooseHp(damage);});
     ColliderManager::AddCharacterCollider(m_pPlayerCollider);
+
+
+    m_pAttackAsset = new Asset();
+    m_pAttackAsset->AddShape(new Geometry::Rectangle(m_Size, RED, Vector2(0, 0), 0));
+    ASSET_MANAGER->AddAsset(m_pAttackAsset);
+
 }
 void  Player::Update()
 {
@@ -34,11 +40,11 @@ void Player::Attack()
 
         float angle = m_Rotation * (3.14f / 180.f);
 
-        Vector2 projectilePose = m_Position ;
-        projectilePose.x += m_Size.x * std::cos(angle);
-        projectilePose.y += m_Size.x   * std::sin(angle);
+        Vector2 projectilePose = m_Position  ;
+        projectilePose.x += 100 * std::cos(angle);
+        projectilePose.y += 100 * std::sin(angle);
 
-        Projectile* pProjectile = new Projectile(projectilePose,m_Size, Vector2(0, 0), 1.5f);
+        Projectile* pProjectile = new Projectile(projectilePose,m_Size,m_pAttackAsset, Vector2(0, 0), 3.5f);
         pProjectile->CreateCollider(ColliderType::PLAYER_ATTACK_BOX, 10);
         ProjectileManager::AddProjectile(pProjectile);
     }

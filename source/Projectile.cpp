@@ -4,16 +4,16 @@
 #include "ColliderManager.h"
 
 #ifdef PROJECTILE
-Projectile::Projectile(Vector2 pos, Vector2 size, Vector2 Dir, float timer) 
+Projectile::Projectile(Vector2 pos, Vector2 size,Asset* pAsset, Vector2 Dir, float timer) 
 {
 	m_Position = pos;
 	m_Size = size;
 	m_Direction = Dir;
 	m_Timer = timer;
 
-	m_pAsset = new Asset();
+	m_pAsset = pAsset;
 	m_pAsset->AddShape(new Geometry::Rectangle(m_Size, RED,Vector2(0,0), 0));
-	ASSET_MANAGER->AddAsset(m_pAsset);
+
 
 }
 
