@@ -57,6 +57,8 @@ void ColliderManager::UpdateColliders()
 	{
 		ProjectileCollider* c = m_ProjectilesColliders.Get(i);
 
+		c->Update();
+
 		if (c == nullptr)
 			ProjIndex.push_back(i);
 
@@ -67,6 +69,7 @@ void ColliderManager::UpdateColliders()
 	{
 		CharacterCollider* c = (CharacterCollider*)m_CharactersColliders.Get(i);
 
+		c->Update();
 		if (c == nullptr)
 			CharIndex.push_back(i);
 
