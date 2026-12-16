@@ -12,9 +12,9 @@ class ColliderManager
 {
 private:
 	static ColliderManager* s_pInstance ;
-	AVector<Collider*> m_Colliders;
-	std::priority_queue<int> m_IndexToErase;
-	std::unordered_set<int> m_indexVerif;
+	AVector<CharacterCollider*> m_CharactersColliders;
+	AVector<ProjectileCollider*> m_ProjectilesColliders;
+
 	Scheduler* m_pScheduler = nullptr;
 public:
 	ColliderManager();
@@ -22,12 +22,13 @@ public:
 	static ColliderManager* GetInstance();
 	void AddScheduler(Scheduler* scheduler) { m_pScheduler = scheduler; }
 	static void Release();
-	static void AddCollider(Collider* pCollider);
+	static void AddCharacterCollider(CharacterCollider* pCollider);
+	static void AddProjectilesCollider(ProjectileCollider* pCollider);
 	void Update();
 	void UpdateColliders();
 	void UpdateCollisions();
-	void PushIndexToErase(int index);
-	void ApplyColision(int c1, int c2);
+	void ThreadProjectile(ProjectileCollider* pCollider);
+	void ApplyColision(ProjectileCollider* pCollider, int c2);
 };
 
 #endif

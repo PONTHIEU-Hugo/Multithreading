@@ -27,7 +27,7 @@ void Projectile::CreateCollider(ColliderType type, int damage)
 {
 	m_pProjectileCollider = new ProjectileCollider(m_Position, m_Size, type, damage);
 
-	ColliderManager::AddCollider((Collider*)m_pProjectileCollider);
+	ColliderManager::AddProjectilesCollider(m_pProjectileCollider);
 }
 
 void Projectile::Update()

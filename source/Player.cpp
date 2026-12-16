@@ -15,7 +15,7 @@ Player::Player()
 
     m_pPlayerCollider =  new CharacterCollider(m_Position, m_Size, ColliderType::PLAYER_BOX);
     m_pPlayerCollider->AddHPfunction([this](int damage ){LooseHp(damage);});
-    ColliderManager::AddCollider((Collider*)m_pPlayerCollider);
+    ColliderManager::AddCharacterCollider(m_pPlayerCollider);
 }
 void  Player::Update()
 {

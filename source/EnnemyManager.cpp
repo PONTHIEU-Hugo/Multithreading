@@ -120,7 +120,7 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
             m_Status[i] = ENEMY_STATUS::MOVE;
             m_ennemiHP[i].hp = 20;
             m_pEnnemiesColliders[i]->m_IsDead = false;
-            ColliderManager::AddCollider((Collider*)m_pEnnemiesColliders[i]);
+            ColliderManager::AddCharacterCollider(m_pEnnemiesColliders[i]);
 
             m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(50, 500), random::GetRandomFloat(50, 500));
             m_Movements.m_Size[i] = Vector2(random::GetRandomFloat(10, 100), random::GetRandomFloat(10, 100));

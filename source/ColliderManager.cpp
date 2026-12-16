@@ -34,9 +34,13 @@ void ColliderManager::Release()
 		s_pInstance = nullptr;
 	}
 }
-void ColliderManager::AddCollider(Collider* pCollider)
+void ColliderManager::AddCharacterCollider(CharacterCollider* pCollider)
 {
-	s_pInstance->m_Colliders.Push_Back(pCollider);
+	s_pInstance->m_CharactersColliders.Push_Back(pCollider);
+}
+void ColliderManager::AddProjectilesCollider(ProjectileCollider* pCollider)
+{
+	s_pInstance->m_ProjectilesColliders.Push_Back(pCollider);
 
 }
 void ColliderManager::Update()
@@ -46,35 +50,46 @@ void ColliderManager::Update()
 }
 void ColliderManager::UpdateColliders()
 {
-	for (int i = 0 ; i < m_Colliders.Size(); i++)
+	std::vector<int> ProjIndex;
+	std::vector<int> CharIndex;
+
+	for (int i = 0; i < m_ProjectilesColliders.Size(); i++)
 	{
-		Collider* c = m_Colliders.Get(i);
+		ProjectileCollider* c = m_ProjectilesColliders.Get(i);
 
 		if (c == nullptr)
-		{
-			PushIndexToErase(i);
-		}
+			ProjIndex.push_back(i);
 
-		c->Update();
+		if (c->CheckProjectile())
+			ProjIndex.push_back(i);
+	}
+	for (int i = 0; i < m_CharactersColliders.Size(); i++)
+	{
+		CharacterCollider* c = (CharacterCollider*)m_CharactersColliders.Get(i);
 
-		 if (c->IsAPojectile)
+		if (c == nullptr)
+			CharIndex.push_back(i);
+
+		if (c->m_IsDead)
+			CharIndex.push_back(i);
+	}
+	if (!ProjIndex.empty())
+	{
+		std::priority_queue projQueu(ProjIndex.begin(), ProjIndex.end());
+		while (!projQueu.empty())
 		{
-			ProjectileCollider* projectileC = (ProjectileCollider*)c;
-			if (projectileC->CheckProjectile())
-				PushIndexToErase(i);
-		}
-		else if (!c->IsAPojectile)
-		{
-			CharacterCollider* CharacterC = (CharacterCollider*)c;
-			if (CharacterC->m_IsDead)
-				PushIndexToErase(i);
+			m_ProjectilesColliders.Erase(projQueu.top());
+			projQueu.pop();
 		}
 	}
-	while (!m_IndexToErase.empty())
+	if (!CharIndex.empty())
 	{
-		m_Colliders.Erase(m_IndexToErase.top());
-		m_indexVerif.erase(m_IndexToErase.top());
-		m_IndexToErase.pop();
+		std::priority_queue charQueu(CharIndex.begin(), CharIndex.end());
+		while (!charQueu.empty())
+		{
+			m_CharactersColliders.Erase(charQueu.top());
+			charQueu.pop();
+		}
 	}
 }
 
@@ -83,63 +98,36 @@ void ColliderManager::UpdateCollisions()
 	if (m_pScheduler == nullptr)
 		return;
 
-	for (int i = 0; i < m_Colliders.Size(); i++)
+	for (int i = 0; i < m_ProjectilesColliders.Size(); i++)
 	{
-		Collider* c1 = m_Colliders.Get(i);
-		for (int j = i+1; j < m_Colliders.Size(); j++)
-		{
-			Collider* c2 = m_Colliders.Get(j);
+		ProjectileCollider* projectileCollider = m_ProjectilesColliders.Get(i);
 
-			if (c1->type == ColliderType::ENNEMIES_ATTACK_BOX && c2->type == ColliderType::ENNEMIES_BOX)
-				continue;
-			else if (c1->type == ColliderType::ENNEMIES_BOX && c2->type == ColliderType::ENNEMIES_ATTACK_BOX)
-				continue;
-			else if (c1->type == ColliderType::PLAYER_ATTACK_BOX && c2->type == ColliderType::PLAYER_BOX)
-				continue;
-			else if (c1->type == ColliderType::PLAYER_BOX && c2->type == ColliderType::PLAYER_ATTACK_BOX)
-				continue;
-
-			if (CheckCollisionBoxes(c1->m_bbox, c2->m_bbox))
-			{
-				if (c1->IsAPojectile && c2->IsAPojectile)
-					continue;
-				else if (!c1->IsAPojectile && !c2->IsAPojectile)
-					continue;
-				else
-					ApplyColision(i,j);
-			}
-		}
+		Task* pTask = new Task();
+		pTask->SetMethod([projectileCollider,this]() {ThreadProjectile(projectileCollider);});
+		m_pScheduler->PushTask(pTask);
 	}
 }
-
-void ColliderManager::PushIndexToErase(int index)
+void ColliderManager::ThreadProjectile(ProjectileCollider* pCollider)
 {
-	if (m_indexVerif.find(index) == m_indexVerif.end())
+	for (int i = 0; i < m_CharactersColliders.Size(); i++)
 	{
-		m_IndexToErase.push(index);
-		m_indexVerif.insert(index);
+		CharacterCollider* c = m_CharactersColliders.Get(i);
+		if (pCollider->type == ColliderType::ENNEMIES_ATTACK_BOX && c->type == ColliderType::ENNEMIES_BOX)
+			continue;
+		else if (pCollider->type == ColliderType::PLAYER_ATTACK_BOX && c->type == ColliderType::PLAYER_BOX)
+			continue;
+
+		if (CheckCollisionBoxes(pCollider->m_bbox, c->m_bbox))
+			ApplyColision(pCollider, i);
 	}
 }
-
-void ColliderManager::ApplyColision(int c1,int c2)
+void ColliderManager::ApplyColision(ProjectileCollider* pCollider, int c2)
 {
-	CharacterCollider* characterC = nullptr;
-	ProjectileCollider* projectileC = nullptr ;
+	CharacterCollider* characterC = m_CharactersColliders.Get(c2);;
 	
-	if (m_Colliders.Get(c1)->IsAPojectile)
-	{
-		 characterC = (CharacterCollider*)m_Colliders.Get(c2);
-		 projectileC = (ProjectileCollider*)m_Colliders.Get(c1);
-		 PushIndexToErase(c1);
-	}
-	else
-	{
-		characterC = (CharacterCollider*)m_Colliders.Get(c1);
-		projectileC = (ProjectileCollider*)m_Colliders.Get(c2);
-		PushIndexToErase(c2);
-	}
+	pCollider->m_EndProjectile = true;
 	Task* pTask = new Task();
-	pTask->SetMethod([characterC, projectileC]() {characterC->m_HPfunction(projectileC->m_Damage); });
+	pTask->SetMethod([characterC, pCollider]() {characterC->m_HPfunction(pCollider->m_Damage); });
 	m_pScheduler->PushTask(pTask);
 }
 #endif

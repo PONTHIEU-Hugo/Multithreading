@@ -57,7 +57,7 @@ public:
 class ProjectileCollider : public Collider
 {
 public:
-	bool m_TimerFinish = false;
+	bool m_EndProjectile = false;
 	float m_Damage = -1.f;
 
 	ProjectileCollider(Vector2& pos, Vector2& size, ColliderType t, float damage) : 
@@ -65,7 +65,7 @@ public:
 	{
 		m_Damage = damage;
 	}
-	bool CheckProjectile() { return m_TimerFinish; }
+	bool CheckProjectile() { return m_EndProjectile; }
 };
 
 #endif
