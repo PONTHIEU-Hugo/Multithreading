@@ -77,7 +77,7 @@ void App::Draw()
     m_BM.Stop();
 
     m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
-        m_pProjectileManager->Draw(m_pRender);
+    m_pProjectileManager->Draw(m_pRender);
     m_pRender->EndDraw();
 }
 

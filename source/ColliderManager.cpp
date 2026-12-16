@@ -109,7 +109,7 @@ void ColliderManager::UpdateCollisions()
 }
 void ColliderManager::ThreadProjectile(ProjectileCollider* pCollider)
 {
-	for (int i = 0; i < m_CharactersColliders.Size(); i++)
+ 	for (int i = 0; i < m_CharactersColliders.Size(); i++)
 	{
 		CharacterCollider* c = m_CharactersColliders.Get(i);
 		if (pCollider->type == ColliderType::ENNEMIES_ATTACK_BOX && c->type == ColliderType::ENNEMIES_BOX)
