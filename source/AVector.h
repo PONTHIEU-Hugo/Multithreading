@@ -65,7 +65,7 @@ public:
 			return;
 		vector[index] = value;
 	}
-	int Size()
+	size_t Size()
 	{
 		std::lock_guard<std::mutex> lock(mutex);
 		return vector.size();

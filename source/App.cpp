@@ -54,30 +54,41 @@ void App::Run()
 
 void App::Update()
 {
+    m_BM.Start();
     HandleInput();
+    m_BM.Mark("Input");
 
-    // m_BM.Start();
     m_pEnemyManager->Update(m_pScheduler, m_pPlayer);
-    // m_BM.Stop();
+    m_BM.Mark("Ennemies");
 
     m_pPlayer->Update();
     m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), *m_pCamera));
+    m_BM.Mark("Player");
+
     m_pProjectileManager->Update();
+    m_BM.Mark("Projectile");
+    
     m_pColliderManager->Update();
+    m_BM.Mark("Collider");
+
     m_pCamera->target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
+    m_BM.Mark("Camera");
+
     m_pScheduler->WaitForEnd();
+    m_BM.Mark("Scheduler End");
+    m_BM.Stop();
 }
 
 void App::Draw()
 {
     m_pRender->BeginDraw();
 
-    m_BM.Start();
     m_pEnemyManager->Draw(m_pRender, m_pScheduler);
-    m_BM.Stop();
 
     m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
+    
     m_pProjectileManager->Draw(m_pRender);
+
     m_pRender->EndDraw();
 }
 
