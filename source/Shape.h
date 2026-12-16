@@ -2,9 +2,16 @@
 #define SHAPE
 
 #include "framework.h"
+#include "AVector.h"
 
 namespace Geometry
 {
+    struct Vertex
+    {
+        Vector2 pos;
+        Color col;
+    };
+
     struct Shape
     {
     protected:
@@ -12,24 +19,25 @@ namespace Geometry
         Vector2 m_Position;
         float m_Rotation;
     
+    protected:
+        void PushTriangle(AVector<Vertex>& out, Vector2 a, Vector2 b, Vector2 c) const;
+    
     public:
         Shape(Color color, Vector2 position, float rotation) : m_Color(color), m_Position(position), m_Rotation(rotation) { ; }
         virtual ~Shape() = default;
 
-        virtual void Draw() const = 0;
-
-        void SetColor(Color color) { m_Color = color; }
+        virtual size_t PushTriangles(AVector<Vertex>& out) const = 0;
     };
 
-    struct Circle : public Shape
-    {
-    private:
-        float m_Radius = 1.f;
-
-    public:
-        Circle(float radius, Color color, Vector2 position, float rotation) : Shape(color, position, rotation), m_Radius(radius) { ; }
-        void Draw() const override                   { DrawCircle(m_Position.x, m_Position.y, m_Radius, m_Color); }
-    };
+    // struct Circle : public Shape
+    // {
+    // private:
+    //     float m_Radius = 1.f;
+    //
+    // public:
+    //     Circle(float radius, Color color, Vector2 position, float rotation) : Shape(color, position, rotation), m_Radius(radius) { ; }
+    //     void Draw() const override                   { DrawCircle(m_Position.x, m_Position.y, m_Radius, m_Color); }
+    // };
 
     struct Rectangle : public Shape
     {
@@ -38,7 +46,8 @@ namespace Geometry
 
     public:
         Rectangle(Vector2 size, Color color, Vector2 position, float rotation) : Shape(color, position, rotation), m_Size(size) { ; }
-        void Draw() const override;
+        
+        size_t PushTriangles(AVector<Vertex>& out) const override;
     };
 
     struct Triangle : public Shape
@@ -50,7 +59,7 @@ namespace Geometry
 
     public:
         Triangle(Vector2 v1, Vector2 v2, Vector2 v3, Color color, Vector2 position, float rotation);
-        void Draw() const override;
+        size_t PushTriangles(AVector<Vertex>& out) const override;
     };
 }
 

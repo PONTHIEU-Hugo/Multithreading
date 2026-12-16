@@ -32,4 +32,17 @@ float Movement::LookTo(Vector2 position, Vector2 target)
     return std::atan2f(dir.y, dir.x) * RAD2DEG;
 }
 
+Matrix Movement::CalculateMatrix(Vector2 pos, float rot)
+{
+    float rad = rot * DEG2RAD;
+    float cosi = std::cos(rad);
+    float sinu = std::sin(rad);
+    return Matrix{
+        cosi,   -sinu,  0.f,  pos.x,
+        sinu,   cosi,   0.f,  pos.y,
+        0.f,    0.f,    1.f,  0.f,
+        0.f,    0.f,    0.f,  1.f
+    };
+}
+
 #endif

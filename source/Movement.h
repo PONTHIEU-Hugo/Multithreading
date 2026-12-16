@@ -26,6 +26,7 @@ namespace Movement
     };
 
     float LookTo(Vector2 position, Vector2 target);
+    Matrix CalculateMatrix(Vector2 pos, float rot);
 }
 
 #endif
