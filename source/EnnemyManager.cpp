@@ -171,7 +171,11 @@ void EnemyManager::UpdateStates(size_t beginPoint, size_t updateSize, Player *pP
             m_pEnnemiesColliders[i]->m_IsDead = false;
             ColliderManager::AddCharacterCollider(m_pEnnemiesColliders[i]);
 
-            m_Movements.m_Positions[i] = pPlayer->m_Position + Vector2(random::GetRandomFloat(-500, 500), random::GetRandomFloat(-500, 500));
+            m_Movements.m_Positions[i] = pPlayer->m_Position + 
+            Vector2(
+                random::GetRandomInt(0, 1) == 0 ? random::GetRandomFloat(500, 1000) : random::GetRandomFloat(-1000, -500), 
+                random::GetRandomInt(0, 1) == 0 ? random::GetRandomFloat(500, 1000) : random::GetRandomFloat(-1000, -500)
+            );
             m_Movements.m_Size[i] = Vector2(random::GetRandomFloat(10, 100), random::GetRandomFloat(10, 100));
             break;
         }

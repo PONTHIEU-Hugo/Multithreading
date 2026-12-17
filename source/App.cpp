@@ -45,7 +45,7 @@ void App::Run()
 
     while(m_IsRunning == true && WindowShouldClose() == false)
     {
-        if(m_pPlayer->m_HP == 0)
+        if(m_Started == true && m_pPlayer->m_HP == 0)
         {
             m_Started = false;
             std::this_thread::sleep_for(std::chrono::seconds(3));
@@ -169,7 +169,7 @@ void App::Init()
     m_pColliderManager->Release();
     m_pColliderManager = new ColliderManager(m_pScheduler);
 
-    delete m_pProjectileManager;
+    ProjectileManager::Release();;
     m_pProjectileManager = ProjectileManager::GetInstance();
 
     m_pEnemyManager->Init();

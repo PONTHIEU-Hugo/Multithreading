@@ -43,6 +43,7 @@ void Player::Init()
     m_Speed = {100, 100};
     m_Rotation = 0;
     m_HP = 50;
+    m_HPLost.store(0);
     m_DelayCD = 0.5f;
     m_Delay = false;
     m_SpecialAttackCD = 0;
