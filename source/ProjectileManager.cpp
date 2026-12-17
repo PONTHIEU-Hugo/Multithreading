@@ -38,10 +38,12 @@ void ProjectileManager::Update()
 		m_Projectiles[i]->Update();
 		if (m_Projectiles[i]->m_Timer <= 0)
 			indexToDelete.push(i);
+		else if (m_Projectiles[i]->m_pProjectileCollider->m_EndProjectile)
+			indexToDelete.push(i);
 	}
 	while (!indexToDelete.empty())
 	{
-		m_Projectiles[indexToDelete.top()]->m_pProjectileCollider->m_TimerFinish = true;
+		m_Projectiles[indexToDelete.top()]->m_pProjectileCollider->m_EndProjectile = true;
 		delete m_Projectiles[indexToDelete.top()];
 		m_Projectiles.erase(m_Projectiles.begin() + indexToDelete.top());
 		indexToDelete.pop();

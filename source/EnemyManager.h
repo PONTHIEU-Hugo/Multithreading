@@ -46,6 +46,7 @@ private:
     Movement::EnemyMovement m_Movements;
     Attack::EnemyAttack m_Attacks;
     EnnemiHP m_ennemiHP[MAX_ENEMY];
+    Asset* m_pEnnemiesAttackAsset = nullptr;
     Asset* m_pAssets[MAX_ENEMY];
     ChunkInfo m_ChunkInfo[CHUNK_COUNT];
     ENEMY_STATUS m_Status[MAX_ENEMY];

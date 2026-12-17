@@ -23,9 +23,11 @@ public:
 
     float m_delayCD = 0.5f;
     bool m_Delay = false;
+    float m_SpecialAttackCD = 0;
 
     Asset* m_pAsset = nullptr;
     Asset* m_pAttackAsset = nullptr;
+    Asset* m_SpeAttackAsset = nullptr;
     Attack::MonoAttack m_Atk;
     Attack::MonoAttack m_SpeAtk;
 
@@ -37,6 +39,7 @@ public:
     void UpdateDelayCD();
 
     void LooseHp(int damage);
+    void CreateSpecialAttack();
 };
 
 #endif
