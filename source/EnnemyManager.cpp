@@ -404,7 +404,7 @@ void EnemyManager::UpdateAttackings(size_t beginPoint, size_t updateSize, Player
 {
     for(size_t i = beginPoint; i < beginPoint + updateSize; i++)
     {
-        Projectile* pProjectile = new Projectile(m_Movements.m_Positions[i], Vector2(50, 50), m_pEnnemiesAttackAsset, Vector2(0, 0), 15.f);
+        Projectile* pProjectile = new Projectile(m_Movements.m_Positions[i], Vector2(50, 50), m_pEnnemiesAttackAsset, Vector2(0, 0), 5.f);
         pProjectile->CreateCollider(ColliderType::ENNEMIES_ATTACK_BOX, 10);
         pProjectile->CreateDirection(pPlayer->m_Position);
         ProjectileManager::AddProjectile(pProjectile);

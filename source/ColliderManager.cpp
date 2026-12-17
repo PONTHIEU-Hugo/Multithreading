@@ -3,6 +3,8 @@
 #include "Task.h"
 #include <iostream>
 
+constexpr int MIN_CHUNK = 512;
+constexpr int MAX_CHUNK = 1024;
 
 #ifdef COLLIDERMANAGER
 ColliderManager* ColliderManager::s_pInstance = nullptr;
@@ -99,16 +101,66 @@ void ColliderManager::UpdateCollisions()
 	if (m_pScheduler == nullptr)
 		return;
 
-	for (int i = 0; i < m_ProjectilesColliders.Size(); i++)
-	{
-		ProjectileCollider* projectileCollider = m_ProjectilesColliders.Get(i);
+	int chunkSize;
+	if (m_CharactersColliders.Size()>= 1000)
+		chunkSize = 1024;
+	else
+		chunkSize = 512;
 
-		Task* pTask = new Task();
-		pTask->SetMethod([projectileCollider,this]() {ThreadProjectile(projectileCollider);});
-		m_pScheduler->PushTask(pTask);
+	if (chunkSize > m_CharactersColliders.Size())
+		for (int i = 0; i < m_ProjectilesColliders.Size(); i++)
+		{
+			ProjectileCollider* projectileCollider = m_ProjectilesColliders.Get(i);
+
+			Task* pTask = new Task();
+			pTask->SetMethod([projectileCollider,i, this]() {ThreadProjectile(projectileCollider,i,m_ProjectilesColliders.Size());});
+			m_pScheduler->PushTask(pTask);
+		}
+	else
+	{
+		int chunkNumber = m_CharactersColliders.Size() / chunkSize;
+
+		if (chunkSize % m_CharactersColliders.Size() != 0)
+		{
+			for (int i = 0;i < m_ProjectilesColliders.Size();i++)
+			{
+				ProjectileCollider* projectileCollider = m_ProjectilesColliders.Get(i);
+				
+				for (int i = 0; i < chunkNumber;i++)
+				{
+					int start = chunkNumber * i - i;
+					int end = chunkNumber * (i + 1);
+					Task* pTask = new Task();
+					pTask->SetMethod([projectileCollider, i, start, end, this]() {ThreadProjectile(projectileCollider, start, end);});
+					m_pScheduler->PushTask(pTask);
+				}
+
+				int start = chunkNumber * chunkSize;
+				int end = m_CharactersColliders.Size() - 1;
+				Task* pTask = new Task();
+				pTask->SetMethod([projectileCollider, i, start, end, this]() {(projectileCollider, start, end);});
+				m_pScheduler->PushTask(pTask);
+			}
+		}
+		else
+		{
+			for (int i = 0;i < m_ProjectilesColliders.Size();i++)
+			{
+				ProjectileCollider* projectileCollider = m_ProjectilesColliders.Get(i);
+
+				for (int i = 0; i < chunkNumber;i++)
+				{
+					int start = chunkNumber * i - i;
+					int end = chunkNumber * (i + 1);
+					Task* pTask = new Task();
+					pTask->SetMethod([projectileCollider, i, start, end, this]() {ThreadProjectile(projectileCollider, start, end);});
+					m_pScheduler->PushTask(pTask);
+				}
+			}
+		}
 	}
 }
-void ColliderManager::ThreadProjectile(ProjectileCollider* pCollider)
+void ColliderManager::ThreadProjectile(ProjectileCollider* pCollider, int start, int end)
 {
  	for (int i = 0; i < m_CharactersColliders.Size(); i++)
 	{

@@ -27,7 +27,7 @@ public:
 	void Update();
 	void UpdateColliders();
 	void UpdateCollisions();
-	void ThreadProjectile(ProjectileCollider* pCollider);
+	void ThreadProjectile(ProjectileCollider* pCollider, int start, int end);
 	void ApplyColision(ProjectileCollider* pCollider, int c2);
 };
 
