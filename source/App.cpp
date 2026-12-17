@@ -104,6 +104,8 @@ void App::HandleInput()
         m_pPlayer->m_Position.x += m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
     if (IsKeyDown(KEY_SPACE))
         m_pPlayer->Attack();
+    if (IsKeyDown(KEY_E))
+        m_pPlayer->SpecialAttack();
 }
 
 #endif

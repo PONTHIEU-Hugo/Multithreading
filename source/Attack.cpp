@@ -7,7 +7,7 @@
 Attack::EnemyAttack::EnemyAttack()
 {
     std::fill(m_Damage, &m_Damage[MAX_ENEMY], 0);
-    std::fill(m_Radius, &m_Radius[MAX_ENEMY], 100.f);
+    std::fill(m_Radius, &m_Radius[MAX_ENEMY], 200.f);
     std::fill(m_Cooldown, &m_Cooldown[MAX_ENEMY], 3.f);
     std::fill(m_CurrentCooldown, &m_CurrentCooldown[MAX_ENEMY], 0.f);
 }

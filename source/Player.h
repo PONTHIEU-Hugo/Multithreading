@@ -16,14 +16,18 @@ public:
     Vector2 m_Speed = {100, 100};
 
     int m_HP = 50;
+
     CharacterCollider* m_pPlayerCollider;
+
     float m_Rotation = 0;
-    float m_delayCD = 0.5f;
+    float m_DelayCD = 0.5f;
+    float m_SpecialAttackCD = 0;
 
     bool m_Delay = false;
 
     Asset* m_pAsset = nullptr;
     Asset* m_pAttackAsset = nullptr;
+    Asset* m_SpeAttackAsset = nullptr;
     Attack::MonoAttack m_Atk;
     Attack::MonoAttack m_SpeAtk;
 
@@ -34,6 +38,7 @@ public:
     void UpdateDelayCD();
 
     void LooseHp(int damage);
+    void CreateSpecialAttack();
 };
 
 #endif
