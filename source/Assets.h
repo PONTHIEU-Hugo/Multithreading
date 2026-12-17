@@ -33,7 +33,7 @@ private:
 };
 
 using ID = uint8_t;
-constexpr uint8_t MAX_ASSET = 5;
+constexpr uint8_t MAX_ASSET = 10;
 
 class AssetManager
 {

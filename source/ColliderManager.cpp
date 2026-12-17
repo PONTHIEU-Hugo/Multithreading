@@ -9,8 +9,6 @@ ColliderManager* ColliderManager::s_pInstance = nullptr;
 
 ColliderManager::ColliderManager()
 {
-	if (s_pInstance == nullptr)
-		s_pInstance = this;
 }
 
 ColliderManager::ColliderManager(Scheduler* scheduler)

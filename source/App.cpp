@@ -45,6 +45,12 @@ void App::Run()
 
     while(m_IsRunning == true && WindowShouldClose() == false)
     {
+        if(m_pPlayer->m_HP == 0)
+        {
+            m_Started = false;
+            std::this_thread::sleep_for(std::chrono::seconds(3));
+        }
+
         CHRONO->Update();
         Update();
         
@@ -54,58 +60,122 @@ void App::Run()
 
 void App::Update()
 {
-    m_BM.Start();
     HandleInput();
-    m_BM.Mark("Input");
 
-    m_pEnemyManager->Update(m_pScheduler, m_pPlayer);
-    m_BM.Mark("Ennemies");
+    if(m_Started == true && m_MenuBM.IsStarted() == false)
+    {
+        m_pEnemyManager->Update(m_pScheduler, m_pPlayer);
+        m_GameBM.Mark("Update_Ennemies");
 
-    m_pProjectileManager->Update();
-    m_BM.Mark("Projectile");
-    
-    m_pColliderManager->Update();
-    m_BM.Mark("Collider");
+        m_pProjectileManager->Update();
+        m_GameBM.Mark("Update_Projectile");
+        
+        m_pColliderManager->Update();
+        m_GameBM.Mark("Update_Collider");
 
-    m_pPlayer->Update();
-    m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), *m_pCamera));
-    m_BM.Mark("Player");
+        m_pPlayer->Update();
+        m_pPlayer->m_Rotation = Movement::LookTo(m_pPlayer->m_Position, GetScreenToWorld2D(GetMousePosition(), *m_pCamera));
+        m_GameBM.Mark("Update_Player");
 
-    m_pCamera->target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
-    m_BM.Mark("Camera");
+        m_pCamera->target = { m_pPlayer->m_Position.x, m_pPlayer->m_Position.y };
+        m_GameBM.Mark("Update_Camera");
+    }
 
     m_pScheduler->WaitForEnd();
-    m_BM.Mark("Scheduler End");
-    m_BM.Stop();
+    if(m_Started == true && m_MenuBM.IsStarted() == false)
+    {
+        m_GameBM.Mark("Update_Scheduler End");
+        m_GameBM.Stop();
+    }
+    else
+    {
+        m_MenuBM.Mark("Update_Scheduler End");
+        m_MenuBM.Stop();
+    }
 }
 
 void App::Draw()
 {
     m_pRender->BeginDraw();
 
-    m_pEnemyManager->Draw(m_pRender, m_pScheduler);
+    if(m_Started == true && m_MenuBM.IsStarted() == false)
+    {
+        m_pEnemyManager->Draw(m_pRender, m_pScheduler);
+        m_GameBM.Mark("Draw_Ennemies");
     
-    m_pProjectileManager->Draw(m_pRender);
-    
-    m_pPlayer->Draw(m_pRender);
+        m_pProjectileManager->Draw(m_pRender);
+        m_GameBM.Mark("Draw_Ennemies");
+        
+        m_pPlayer->Draw(m_pRender);
+        m_GameBM.Mark("Draw_Ennemies");
+    }
+    else
+    {
+        const char* text = "Press ENTER to start";
+        int fontSize = 100;
+        DrawText(
+            text, 
+            (GetScreenWidth() - MeasureText(text, fontSize)) * 0.5f, 
+            (GetScreenHeight() - fontSize) * 0.5f, 
+            fontSize, 
+            BLACK);
+        m_MenuBM.Mark("Draw_Text");
+    }
 
     m_pRender->EndDraw();
+    m_pScheduler->WaitForEnd();
+    if(m_Started == true && m_MenuBM.IsStarted() == false)
+    {
+        m_GameBM.Mark("Draw_Scheduler End");
+        m_GameBM.Stop();
+    }
+    else
+    {
+        m_MenuBM.Mark("Draw_Scheduler End");
+        m_MenuBM.Stop();
+    }
 }
 
 void App::HandleInput()
 {
-    if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
-        m_pPlayer->m_Position.y -= m_pPlayer->m_Speed.x * CHRONO->GetDeltaTime();
-    if(IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))
-        m_pPlayer->m_Position.y += m_pPlayer->m_Speed.x * CHRONO->GetDeltaTime();
-    if(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
-        m_pPlayer->m_Position.x -= m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
-    if(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
-        m_pPlayer->m_Position.x += m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
-    if (IsKeyDown(KEY_SPACE))
-        m_pPlayer->Attack();
-    if (IsKeyDown(KEY_E))
-        m_pPlayer->SpecialAttack();
+    if(m_Started == true && m_MenuBM.IsStarted() == false)
+    {
+        m_GameBM.Start();
+        if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
+            m_pPlayer->m_Position.y -= m_pPlayer->m_Speed.x * CHRONO->GetDeltaTime();
+        if(IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))
+            m_pPlayer->m_Position.y += m_pPlayer->m_Speed.x * CHRONO->GetDeltaTime();
+        if(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
+            m_pPlayer->m_Position.x -= m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
+        if(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
+            m_pPlayer->m_Position.x += m_pPlayer->m_Speed.y * CHRONO->GetDeltaTime();
+        if (IsKeyDown(KEY_SPACE))
+            m_pPlayer->Attack();
+        if (IsKeyDown(KEY_E))
+            m_pPlayer->SpecialAttack();
+        m_GameBM.Mark("Input");
+    }
+    else
+    {
+        m_MenuBM.Start();
+        if(IsKeyDown(KEY_ENTER))
+            Init();
+        m_MenuBM.Mark("Input");
+    }
+}
+
+void App::Init()
+{
+    m_pColliderManager->Release();
+    m_pColliderManager = new ColliderManager(m_pScheduler);
+
+    delete m_pProjectileManager;
+    m_pProjectileManager = ProjectileManager::GetInstance();
+
+    m_pEnemyManager->Init();
+    m_pPlayer->Init();
+
+    m_Started = true;
 }
 
 #endif

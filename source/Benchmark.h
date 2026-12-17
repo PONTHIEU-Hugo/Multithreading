@@ -25,6 +25,9 @@ public:
     // Fin de la section : enregistre la durée totale, affiche si l'intervalle est écoulé
     void Stop();
 
+    // Vrai entre Start() et Stop()
+    bool IsStarted() const { return m_running; }
+
 private:
     struct Stats {
         std::int64_t  lastNs  = 0;

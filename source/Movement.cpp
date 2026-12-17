@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <iostream>
 
-Movement::EnemyMovement::EnemyMovement()
+void Movement::EnemyMovement::Init()
 {
     std::fill(m_Positions, &m_Positions[MAX_ENEMY], Vector2(0, 0));
     std::fill(m_Size, &m_Size[MAX_ENEMY], Vector2(100, 100));

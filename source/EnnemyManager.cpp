@@ -19,28 +19,36 @@
 EnemyManager::EnemyManager()
 {
     // TODO: Create Enemies assets
-    Asset* pAssetCAC = new Asset();
-    pAssetCAC->AddShape(new Geometry::Rectangle({20.f, 20.f}, RED, {0, 0}, 0));
-    pAssetCAC->AddShape(new Geometry::Rectangle({10.f, 20.f}, GRAY, {25, 0}, 45));
-    ASSET_MANAGER->AddAsset(pAssetCAC);
+    m_pEnnemyAsset = new Asset();
+    m_pEnnemyAsset->AddShape(new Geometry::Rectangle({20.f, 20.f}, RED, {0, 0}, 0));
+    m_pEnnemyAsset->AddShape(new Geometry::Rectangle({10.f, 20.f}, GRAY, {25, 0}, 45));
+    ASSET_MANAGER->AddAsset(m_pEnnemyAsset);
 
     m_pEnnemiesAttackAsset = new Asset();
     m_pEnnemiesAttackAsset->AddShape(new Geometry::Rectangle({ 20.f, 20.f }, BLACK, { 0, 0 }, 0));
     ASSET_MANAGER->AddAsset(m_pEnnemiesAttackAsset);
 
-    std::fill(m_pAssets, &m_pAssets[MAX_ENEMY], pAssetCAC);
+    Init();
+}
+
+EnemyManager::~EnemyManager()
+{
+}
+
+void EnemyManager::Init()
+{
+    std::fill(m_pAssets, &m_pAssets[MAX_ENEMY], m_pEnnemyAsset);
     std::fill(m_Status, &m_Status[MAX_ENEMY], ENEMY_STATUS::DEAD);
+
+    m_Movements.Init();
+    m_Attacks.Init();
+
     for (int i = 0; i < MAX_ENEMY; i++)
     {
         m_pEnnemiesColliders[i] = new CharacterCollider(m_Movements.m_Positions[i], m_Movements.m_Size[i], ColliderType::ENNEMIES_BOX);
         auto* hpTarget = &m_ennemiHP[i];
         m_pEnnemiesColliders[i]->AddHPfunction([hpTarget](int damage) {hpTarget->LooseHp(damage);});
     }
-
-}
-
-EnemyManager::~EnemyManager()
-{
 }
 
 void EnemyManager::Update(Scheduler* pScheduler, Player* pPlayer)

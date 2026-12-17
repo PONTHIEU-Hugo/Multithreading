@@ -20,7 +20,7 @@ namespace Movement
         float m_Speeds[MAX_ENEMY];
         float m_Rotations[MAX_ENEMY];
 
-        EnemyMovement();
+        void Init();
 
         void Swap(size_t a, size_t b);
     };

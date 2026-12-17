@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <iostream>
 
-Attack::EnemyAttack::EnemyAttack()
+void Attack::EnemyAttack::Init()
 {
     std::fill(m_Damage, &m_Damage[MAX_ENEMY], 0);
     std::fill(m_Radius, &m_Radius[MAX_ENEMY], 200.f);

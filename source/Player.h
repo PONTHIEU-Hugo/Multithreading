@@ -33,7 +33,10 @@ public:
     Attack::MonoAttack m_Atk;
     Attack::MonoAttack m_SpeAtk;
 
+public:
     Player();
+    void Init();
+
     void Update();
     void Draw(Render* pRender);
     void Attack();
@@ -44,6 +47,7 @@ public:
     void CreateSpecialAttack();
 
 private:
+    void CreateHealthAsset();
     void LooseHP();
 };
 
