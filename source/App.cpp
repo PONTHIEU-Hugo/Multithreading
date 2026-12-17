@@ -84,10 +84,10 @@ void App::Draw()
     m_pRender->BeginDraw();
 
     m_pEnemyManager->Draw(m_pRender, m_pScheduler);
-
-    m_pRender->Draw(m_pPlayer->m_Position, m_pPlayer->m_Rotation, m_pPlayer->m_pAsset);
     
     m_pProjectileManager->Draw(m_pRender);
+    
+    m_pPlayer->Draw(m_pRender);
 
     m_pRender->EndDraw();
 }
