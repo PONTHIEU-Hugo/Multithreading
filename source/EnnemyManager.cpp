@@ -129,7 +129,7 @@ void EnemyManager::UpdateEnemyGroup(size_t beginPoint, size_t updateSize, Player
 
     if(m_Status[beginPoint] == ENEMY_STATUS::MOVE)
         UpdateMovings(beginPoint, rChunkInfo.attackStart, pPlayer);
-    if (rChunkInfo.reloadStart < updateSize && m_Status[beginPoint + rChunkInfo.attackStart] == ENEMY_STATUS::ATTACKING)
+    if (rChunkInfo.attackStart < updateSize && m_Status[beginPoint + rChunkInfo.attackStart] == ENEMY_STATUS::ATTACKING)
         UpdateAttackings(beginPoint + rChunkInfo.attackStart, rChunkInfo.reloadStart - rChunkInfo.attackStart, pPlayer);
     if(rChunkInfo.reloadStart < updateSize && m_Status[beginPoint + rChunkInfo.reloadStart] == ENEMY_STATUS::RELOAD)
         UpdateReloadings(beginPoint + rChunkInfo.reloadStart, rChunkInfo.deadStart - rChunkInfo.reloadStart);

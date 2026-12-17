@@ -83,6 +83,7 @@ void  Player::Update()
     m_Atk.Update();
     m_SpeAtk.Update();
     UpdateDelayCD();
+    LooseHP();
 
     if (m_SpecialAttackCD > 0)
     {
@@ -152,7 +153,7 @@ void Player::LooseHp(int damage)
 {
     m_HP -= damage;
     if(m_HP > 0)
-        m_pHealthAsset->PopLast();
+        m_HPLost.fetch_add(damage);
     if (m_HP <= 0)
         m_pPlayerCollider->m_IsDead = true;
 }
@@ -170,6 +171,16 @@ void Player::CreateSpecialAttack()
     pProjectile->CreateCollider(ColliderType::PLAYER_ATTACK_BOX, 30, 800);
     pProjectile->CreateDirection(projectilePose);
     ProjectileManager::AddProjectile(pProjectile);
+}
+
+void Player::LooseHP()
+{
+    int lost = m_HPLost.load();
+    m_HP -= lost;
+    m_HPLost.store(0);
+
+    for(int i = 0; i < lost; i++)
+        m_pHealthAsset->PopLast();
 }
 
 #endif

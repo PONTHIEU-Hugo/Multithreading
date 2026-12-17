@@ -1,6 +1,7 @@
 #ifndef PLAYER
 #define PLAYER
 
+#include <atomic>
 #include "framework.h"
 #include "Attack.h"
 #include "Collider.h"
@@ -18,10 +19,11 @@ public:
     float m_Rotation = 0;
 
     int m_HP = 50;
+    std::atomic<int> m_HPLost = 0;
     CharacterCollider* m_pPlayerCollider;
     Asset* m_pHealthAsset = nullptr;
 
-    float m_delayCD = 0.5f;
+    float m_DelayCD = 0.5f;
     bool m_Delay = false;
     float m_SpecialAttackCD = 0;
 
@@ -40,6 +42,9 @@ public:
 
     void LooseHp(int damage);
     void CreateSpecialAttack();
+
+private:
+    void LooseHP();
 };
 
 #endif
